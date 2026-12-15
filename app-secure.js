@@ -14,6 +14,7 @@
   let activePlanId = null;
   let currentUser = null;
   let currentRole = null;
+  let isOwner = false;
   const LEGACY_KEY = 'ultimate-gym-subscriptions-v1';
   const LEGACY_IMPORTED_KEY = 'ultimate-gym-subscriptions-v1-imported';
 
@@ -84,6 +85,7 @@
   function showAuth(message) {
     currentUser = null;
     currentRole = null;
+    isOwner = false;
     members = [];
     appShell.hidden = true;
     authScreen.hidden = false;
@@ -92,6 +94,7 @@
   function applyRole() {
     const isAdmin = currentRole === 'admin';
     document.querySelectorAll('.admin-only').forEach(node => { node.hidden = !isAdmin; });
+    document.querySelectorAll('.owner-only').forEach(node => { node.hidden = !isOwner; });
     setText('#profileTitle', isAdmin ? 'مدير النادي' : 'حساب مشترك');
     setText('#profileEmail', currentUser && currentUser.email || 'ULTIMATE GYM');
     const eyebrow = $('#topbarEyebrow');
@@ -102,6 +105,32 @@
     setText('#archiveView .hero p', isAdmin ? 'كل اشتراكات النادي التي تديرها.' : 'لا تظهر هنا إلا اشتراكات حسابك.');
     const archiveDeleteHeading = $('#archiveView .archive-row.header span:last-child');
     if (archiveDeleteHeading) archiveDeleteHeading.hidden = !isAdmin;
+  }
+  function setAdminMessage(message, isError) {
+    const node = $('#adminManagementMessage');
+    if (!node) return;
+    node.textContent = message;
+    node.classList.toggle('auth-error', Boolean(isError));
+  }
+  async function loadAdminAccounts() {
+    if (!isOwner) return;
+    const list = $('#adminList');
+    if (!list) return;
+    list.innerHTML = '<div class="empty">جارٍ تحميل الحسابات…</div>';
+    const result = await client.from('profiles').select('id,email,created_at').eq('role', 'admin').order('created_at', { ascending:true });
+    if (result.error) {
+      list.innerHTML = '<div class="empty">تعذّر تحميل قائمة الأدمن.</div>';
+      setAdminMessage(databaseMessage(result.error), true);
+      return;
+    }
+    const accounts = result.data || [];
+    list.innerHTML = accounts.length ? accounts.map(account => {
+      const isSelf = currentUser && account.id === currentUser.id;
+      return '<div class="admin-account"><div><strong>' + escapeHtml(account.email) +
+        '</strong><small>' + (isSelf ? 'الحساب الأساسي' : 'أدمن') + '</small></div>' +
+        (isSelf ? '<span class="mini-tag">المالك</span>' : '<button class="secondary revoke-admin" type="button" data-email="' +
+          escapeHtml(account.email) + '">سحب صلاحية الأدمن</button>') + '</div>';
+    }).join('') : '<div class="empty">لا توجد حسابات أدمن.</div>';
   }
   async function loadAccount(user) {
     const profileResult = await client.from('profiles').select('role').eq('id', user.id).single();
@@ -122,6 +151,13 @@
     }
     currentUser = user;
     currentRole = role;
+    isOwner = false;
+    if (role === 'admin') {
+      try {
+        const ownerResult = await client.rpc('is_ultimate_gym_owner');
+        isOwner = !ownerResult.error && ownerResult.data === true;
+      } catch (_) { isOwner = false; }
+    }
     members = (result.data || []).map(normalizeMember);
     applyRole();
     authScreen.hidden = true;
@@ -374,24 +410,75 @@
   }
   function setView(view) {
     if (view === 'new' && currentRole !== 'admin') view = 'dashboard';
+    if (view === 'admins' && !isOwner) view = 'dashboard';
     const dashboard = view === 'dashboard';
     const archive = view === 'archive';
     const newSubscription = view === 'new';
     const nutrition = view === 'nutrition';
+    const adminManagement = view === 'admins';
     $('#dashboardView').style.display = dashboard ? '' : 'none';
     $('#archiveView').style.display = archive ? 'block' : 'none';
     $('#newSubscriptionView').style.display = newSubscription ? 'block' : 'none';
     $('#nutritionView').style.display = nutrition ? 'block' : 'none';
+    $('#adminManagementView').style.display = adminManagement ? 'block' : 'none';
     document.querySelectorAll('.nav button').forEach(button => button.classList.toggle('active', button.dataset.view === view));
     window.scrollTo({ top:0, behavior:'smooth' });
     if (newSubscription) setTimeout(() => $('#memberName').focus({ preventScroll:true }), 0);
     if (nutrition) setTimeout(() => $('#calcWeight').focus({ preventScroll:true }), 0);
+    if (adminManagement) { setAdminMessage('', false); loadAdminAccounts(); }
   }
   document.querySelectorAll('.nav button').forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
   $('#openArchive').addEventListener('click', () => setView('archive'));
   $('#openArchive2').addEventListener('click', () => setView('archive'));
   $('#backDashboard').addEventListener('click', () => setView('new'));
   $('#searchInput').addEventListener('input', render);
+  $('#grantAdminForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const adminForm = event.currentTarget;
+    if (!isOwner || !adminForm.reportValidity()) return;
+    const data = new FormData(adminForm);
+    const email = String(data.get('email') || '').trim().toLowerCase();
+    if (currentUser && email === String(currentUser.email || '').toLowerCase()) {
+      setAdminMessage('هذا هو الحساب الأساسي وهو أدمن بالفعل.', true);
+      return;
+    }
+    const button = adminForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    setAdminMessage('جارٍ منح صلاحية الأدمن…', false);
+    try {
+      const result = await client.rpc('set_ultimate_gym_admin', { target_email:email, make_admin:true });
+      if (result.error) {
+        setAdminMessage(databaseMessage(result.error), true);
+      } else {
+        setAdminMessage('تم منح صلاحية الأدمن للحساب. سيحصل على صلاحيات النادي عند تسجيل الدخول مجددًا.', false);
+        adminForm.reset();
+        await loadAdminAccounts();
+      }
+    } catch (error) {
+      setAdminMessage(databaseMessage(error), true);
+    } finally {
+      button.disabled = false;
+    }
+  });
+  $('#adminList').addEventListener('click', async event => {
+    const button = event.target.closest('[data-email]');
+    if (!button || !isOwner) return;
+    const email = button.dataset.email;
+    if (!window.confirm('سحب صلاحية الأدمن من ' + email + '؟ سيعود الحساب إلى صلاحية المشترك.')) return;
+    button.disabled = true;
+    setAdminMessage('جارٍ سحب صلاحية الأدمن…', false);
+    try {
+      const result = await client.rpc('set_ultimate_gym_admin', { target_email:email, make_admin:false });
+      if (result.error) {
+        setAdminMessage(databaseMessage(result.error), true);
+      } else {
+        setAdminMessage('تم سحب صلاحية الأدمن.', false);
+        await loadAdminAccounts();
+      }
+    } catch (error) {
+      setAdminMessage(databaseMessage(error), true);
+    }
+  });
 
   $('#nutritionForm').addEventListener('submit', event => {
     event.preventDefault();
