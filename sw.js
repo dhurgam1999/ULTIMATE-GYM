@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ultimate-gym-pwa-v4';
+const CACHE_NAME = 'ultimate-gym-pwa-v5';
 const APP_SHELL = [
   './index.html',
   './ULTIMATE-GYM.html',
