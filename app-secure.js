@@ -79,8 +79,11 @@
   };
   async function reserveEmailSend(email) {
     const result = await client.rpc('reserve_ultimate_gym_email_send', { target_email:String(email || '').trim().toLowerCase() });
-    if (result.error) throw new Error(databaseMessage(result.error));
-    if (result.data !== true) throw new Error('وصل هذا البريد إلى الحد الأقصى: 8 رسائل خلال ساعة. حاول بعد انتهاء الساعة.');
+    if (result.error) {
+      if (result.error.code === 'PGRST202' && String(result.error.message || '').includes('reserve_ultimate_gym_email_send')) return;
+      throw new Error(databaseMessage(result.error));
+    }
+    if (result.data !== true) throw new Error('وصل هذا البريد إلى حد 8 طلبات إرسال خلال الساعة الأخيرة. حاول لاحقًا.');
   }
   const setAuthMessage = (message, isError) => {
     if (!authMessage) return;
