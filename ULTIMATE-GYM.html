@@ -26,6 +26,8 @@
     .nutrition-view{display:none}.nutrition-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:17px;align-items:start}.nutrition-result-card{min-height:320px}#nutritionOutput{padding:18px}.calorie-target{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:18px;border:1px solid #4b5d35;border-radius:11px;background:linear-gradient(135deg,#28351d,#1c2118)}.calorie-target span{display:block;color:#c3c9b9;font-size:10px}.calorie-target strong{display:block;color:var(--lime);font-family:'Barlow Condensed',sans-serif;font-size:42px;line-height:1.1;direction:ltr;text-align:right}.calorie-target small{color:#b5bcaa;font-size:10px}.energy-details{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 17px}.energy-detail{padding:11px;background:#141610;border:1px solid #30342b;border-radius:8px}.energy-detail span{display:block;color:var(--muted);font-size:9px;margin-bottom:5px}.energy-detail strong{font-size:13px}.macro-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.macro-card{min-width:0;padding:12px 9px;border:1px solid #30342b;border-radius:9px;background:#1c1f19;text-align:center}.macro-card span{display:block;color:var(--muted);font-size:9px}.macro-card strong{display:block;margin:7px 0 2px;font-family:'Barlow Condensed',sans-serif;font-size:26px;line-height:1;color:#f4f5ef}.macro-card small{font-size:9px;color:#b4b9aa}.macro-card em{display:block;margin-top:7px;color:var(--lime);font-style:normal;font-size:9px}.nutrition-note{font-size:9px;line-height:1.8;color:#8e9485;margin:13px 1px 0}.nutrition-error{padding:13px;border:1px solid #7a4840;background:#2b1c19;color:#ffc0b7;border-radius:8px;font-size:10px;line-height:1.8}
     @media(max-width:1050px){.nutrition-grid{grid-template-columns:1fr}}
     @media(max-width:700px){.nav{grid-template-columns:repeat(4,1fr)}.nutrition-grid{gap:13px}.macro-grid{gap:6px}.macro-card{padding:11px 5px}}
+    [hidden]{display:none!important}.auth-screen{position:relative;z-index:10;min-height:100vh;display:grid;place-items:center;padding:24px;background:#11130fc9;backdrop-filter:blur(3px)}.auth-card{width:min(430px,100%);padding:28px;background:#191c17;border:1px solid #393f2f;border-radius:16px;box-shadow:var(--shadow);text-align:center}.auth-logo{width:94px;height:94px;object-fit:contain;margin-bottom:8px}.auth-card h1{direction:ltr;font-family:'Barlow Condensed',sans-serif;font-size:32px;letter-spacing:1px;margin:0;color:var(--lime)}.auth-card>p{margin:6px 0 22px;color:var(--muted);font-size:10px;line-height:1.9}.auth-card form{text-align:right}.auth-card .primary{width:100%;margin-top:6px}.auth-switch{border:0;background:none;color:var(--lime);font-size:10px;margin-top:15px}.auth-message{min-height:22px;color:#ffd28b;font-size:10px;line-height:1.8;margin:12px 0 0!important}.auth-error{color:#ffaaa3!important}.signout-btn{border:1px solid #393d33;background:#24271f;color:#c9cdbf;border-radius:8px;padding:8px 10px;font-size:9px}.admin-only[hidden]{display:none!important}
+    .legacy-notice{margin:-11px 0 20px;border-color:#49563a;background:linear-gradient(120deg,#20251a,#191c17)}.legacy-notice .card-head{border:0}.legacy-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.8fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #30342b;text-align:right}.legacy-row:last-child{border-bottom:0}.legacy-row small{display:block;color:var(--muted);margin-top:4px}.legacy-rows{max-height:45vh;overflow:auto;margin:12px 0}.legacy-rows input{width:100%;background:#12140f;border:1px solid #373b32;border-radius:8px;padding:10px;color:var(--text);direction:ltr;text-align:left}.legacy-actions{display:flex;gap:8px}.legacy-actions>*{flex:1}
     #pdfSheet{display:none}
     .hero-brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}.hero-brand h1{direction:ltr;font-family:'Barlow Condensed','Alexandria',sans-serif;font-size:clamp(25px,3vw,34px);letter-spacing:.7px;margin:0;font-weight:800}.hero-logo{width:62px;height:62px;object-fit:contain;flex:0 0 auto}
     @media(max-width:700px){.hero-brand{gap:9px}.hero-logo{width:48px;height:48px}.hero-brand h1{font-size:25px}}
@@ -51,11 +53,30 @@
   </style>
 </head>
 <body>
-  <div class="app">
+  <section class="auth-screen" id="authScreen" aria-labelledby="authTitle">
+    <div class="auth-card">
+      <img class="auth-logo" src="ultimate-gym-logo-header.png" alt="شعار ULTIMATE GYM" />
+      <h1 id="authTitle">ULTIMATE GYM</h1>
+      <p>سجّل الدخول لعرض بيانات النادي أو اشتراكك التدريبي.</p>
+      <form id="loginForm">
+        <div class="field"><label for="loginEmail">البريد الإلكتروني</label><input id="loginEmail" name="email" type="email" required autocomplete="username" placeholder="name@example.com" dir="ltr" /></div>
+        <div class="field"><label for="loginPassword">كلمة المرور</label><input id="loginPassword" name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="••••••••" dir="ltr" /></div>
+        <button class="primary" type="submit">تسجيل الدخول</button>
+      </form>
+      <form id="signupForm" hidden>
+        <div class="field"><label for="signupEmail">البريد الإلكتروني المسجل لدى النادي</label><input id="signupEmail" name="email" type="email" required autocomplete="email" placeholder="name@example.com" dir="ltr" /></div>
+        <div class="field"><label for="signupPassword">أنشئ كلمة مرور (8 أحرف على الأقل)</label><input id="signupPassword" name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="••••••••" dir="ltr" /></div>
+        <button class="primary" type="submit">إنشاء حساب مشترك</button>
+      </form>
+      <button class="auth-switch" id="authModeSwitch" type="button">مشترك جديد؟ أنشئ حسابًا</button>
+      <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+  <div class="app" id="appShell" hidden>
     <main class="main">
       <header class="topbar">
-        <div class="eyebrow"><span class="live"></span> مركز إدارة النادي</div>
-        <div class="profile"><div class="profile-copy"><b>إدارة النادي</b><span>ULTIMATE GYM</span></div><div class="avatar">♟</div></div>
+        <div class="eyebrow" id="topbarEyebrow"><span class="live"></span> مركز إدارة النادي</div>
+        <div class="profile"><div class="profile-copy"><b id="profileTitle">إدارة النادي</b><span id="profileEmail">ULTIMATE GYM</span></div><div class="avatar">♟</div><button class="signout-btn" id="signOutBtn" type="button">تسجيل الخروج</button></div>
         <button class="install-btn" id="installApp" type="button">＋ تثبيت التطبيق</button>
       </header>
       <section id="dashboardView">
@@ -65,6 +86,7 @@
           <div class="stat"><div class="stat-top"><span>اشتراكات هذا الشهر</span><span class="stat-icon">▦</span></div><div class="stat-value" id="monthCount">0</div></div>
           <div class="stat"><div class="stat-top"><span>متوسط الوزن المسجّل</span><span class="stat-icon">⌁</span></div><div class="stat-value" id="avgWeight">—<small>كغم</small></div></div>
         </div>
+        <section class="card legacy-notice admin-only" id="legacyNotice" hidden><div class="card-head"><div><div class="card-title">اشتراكات محفوظة في هذا المتصفح</div><div class="card-sub"><span id="legacyCount">0</span> اشتراك قديم يحتاج ربطه ببريد صاحبه لنقله إلى قاعدة النادي.</div></div><button class="secondary" id="openLegacyMigration" type="button">نقل الأرشيف السابق</button></div></section>
         <div class="content-grid">
           <section class="card archive-card">
             <div class="card-head"><div><div class="card-title">أحدث الاشتراكات</div><div class="card-sub">آخر الاشتراكات المحفوظة</div></div><button class="text-btn" id="openArchive">عرض الأرشيف ←</button></div>
@@ -78,6 +100,7 @@
         <section class="card">
           <div class="card-head"><div><div class="card-title">بيانات المشترك</div><div class="card-sub">تُحفظ البيانات مباشرةً في أرشيف النادي</div></div><span class="mini-tag">تسجيل مشترك</span></div>
           <form id="memberForm" class="form-body">
+            <div class="field"><label for="memberEmail">بريد تسجيل دخول المشترك</label><input id="memberEmail" name="contactEmail" type="email" required maxlength="254" placeholder="name@example.com" autocomplete="email" dir="ltr" /></div>
             <div class="field"><label for="memberName">اسم المشترك</label><input id="memberName" name="name" required maxlength="60" placeholder="مثال: أحمد محمد" autocomplete="name" /></div>
             <div class="field"><label for="trainerName">اسم المدرب</label><input id="trainerName" name="trainerName" maxlength="60" placeholder="مثال: محمد علي" autocomplete="off" /></div>
             <div class="form-row">
@@ -90,13 +113,13 @@
             </div>
             <div class="day-plans-grid" id="dayPlans"></div>
             <div class="form-actions"><button class="primary" type="submit">حفظ الاشتراك في الأرشيف <span>←</span></button><button class="secondary" type="reset">مسح الحقول</button></div>
-            <p class="hint">سيُحفَظ الاشتراك تلقائيًا في أرشيف النادي على هذا الجهاز.</p>
+            <p class="hint">أدخل بريد المشترك بدقة؛ سيستخدم البريد نفسه لإنشاء حسابه وعرض بياناته فقط.</p>
           </form>
         </section>
       </section>
       <section class="archive-view" id="archiveView">
         <div class="hero"><div><h1>أرشيف الاشتراكات</h1><p>كل الاشتراكات المحفوظة في ULTIMATE GYM.</p></div><div class="archive-toolbar"><input class="search" id="searchInput" type="search" placeholder="ابحث عن مشترك..." aria-label="ابحث عن مشترك" /><button class="secondary" id="backDashboard">+ اشتراك جديد</button></div></div>
-        <div class="card"><div class="archive-all"><div class="archive-row header"><span>المشترك</span><span>الوزن</span><span>تاريخ البدء</span><span>الكورس</span><span>حذف</span></div><div id="archiveRows"></div></div><div class="archive-footer"><span id="archiveCountLabel">0 اشتراك</span><span>محفوظ محليًا على هذا الجهاز</span></div></div>
+        <div class="card"><div class="archive-all"><div class="archive-row header"><span>المشترك</span><span>الوزن</span><span>تاريخ البدء</span><span>الكورس</span><span class="admin-only">حذف</span></div><div id="archiveRows"></div></div><div class="archive-footer"><span id="archiveCountLabel">0 اشتراك</span><span>مزامن عبر حساب ULTIMATE GYM</span></div></div>
       </section>
       <section class="nutrition-view" id="nutritionView">
         <div class="hero"><div><h1>حاسبة الاحتياج اليومي</h1><p>تقدير السعرات وتوزيع البروتين والكاربوهيدرات والدهون.</p></div></div>
@@ -132,126 +155,20 @@
     <aside class="sidebar">
       <div class="brand"><div class="brand-mark">U</div><div class="brand-name">ULTIMATE<span>FITNESS CLUB</span></div></div>
       <div class="nav-label">القائمة الرئيسية</div>
-      <nav class="nav"><button class="active" data-view="dashboard"><span class="nav-icon">⌂</span>الرئيسية</button><button data-view="archive"><span class="nav-icon">▤</span>الأرشيف</button><button data-view="new"><span class="nav-icon">＋</span>اشتراك جديد</button><button data-view="nutrition"><span class="nav-icon">◉</span>حاسبة السعرات</button></nav>
+      <nav class="nav"><button class="active" data-view="dashboard"><span class="nav-icon">⌂</span>الرئيسية</button><button data-view="archive"><span class="nav-icon">▤</span>اشتراكي</button><button class="admin-only" data-view="new"><span class="nav-icon">＋</span>اشتراك جديد</button><button data-view="nutrition"><span class="nav-icon">◉</span>حاسبة السعرات</button></nav>
       <div class="side-note"><span class="dot"></span><strong>استمر، أنت أقوى</strong><p>كل خطوة صغيرة تصنع فرقًا كبيرًا. خلّينا نحقق أهدافنا اليوم.</p></div>
       <div class="side-foot">© ULTIMATE GYM · FITNESS CLUB</div>
     </aside>
   </div>
   <div class="toast" id="toast" role="status"><span class="toast-icon">✓</span><span id="toastText">تم الحفظ في الأرشيف</span></div>
   <div class="modal-backdrop" id="savedModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="modal-check">✓</div><h2 id="modalTitle">تم حفظ الاشتراك</h2><p>أُضيف المشترك بنجاح إلى أرشيف ULTIMATE GYM.</p><div class="receipt" id="receipt"></div><button class="primary" id="closeModal">تمام</button></div></div>
+  <div class="modal-backdrop" id="legacyModal" role="dialog" aria-modal="true" aria-labelledby="legacyTitle"><div class="modal"><div class="modal-check">⇧</div><h2 id="legacyTitle">نقل الاشتراكات السابقة</h2><p>أدخل بريد تسجيل الدخول لكل مشترك. ستبقى النسخة المحلية محفوظة بعد النقل.</p><div class="legacy-rows" id="legacyRows"></div><div class="legacy-actions"><button class="secondary" id="closeLegacyModal" type="button">لاحقًا</button><button class="primary" id="migrateLegacyButton" type="button">نقل إلى قاعدة النادي</button></div><p class="auth-message" id="legacyMessage" role="status"></p></div></div>
   <div class="modal-backdrop" id="planModal" role="dialog" aria-modal="true" aria-labelledby="planModalTitle"><div class="modal"><div class="modal-check">▤</div><h2 id="planModalTitle">تفاصيل الكورس</h2><div class="plan-details" id="planDetails"></div><div class="plan-actions"><button class="secondary" id="printPlan" type="button">طباعة / حفظ PDF</button><button class="primary" id="closePlanModal" type="button">إغلاق</button></div></div></div>
   <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle"><div class="modal"><div class="modal-check">＋</div><h2 id="installTitle">إضافة ULTIMATE GYM إلى هاتفك</h2><ol class="install-steps"><li><b>Android:</b> افتح القائمة ⋮ في Chrome واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li><li><b>iPhone:</b> افتح الرابط في Safari، اضغط «مشاركة»، ثم «إضافة إلى الشاشة الرئيسية».</li></ol><p class="install-note">يحتاج تثبيت التطبيق إلى فتحه من رابط آمن HTTPS. بعد أول تحميل، يمكنك استخدامه دون اتصال بالإنترنت.</p><button class="primary" id="closeInstallModal" type="button">حسنًا</button></div></div>
   <div id="pdfSheet" aria-hidden="true"></div>
-  <script>
-    (()=>{
-      const KEY='ultimate-gym-subscriptions-v1';
-      const $=s=>document.querySelector(s);
-      const form=$('#memberForm'),today=$('#todayLabel'),modal=$('#savedModal');
-      let members=[];
-      let activePlanId=null;
-      try{members=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(members))members=[]}catch{members=[]}
-      const fmtDate=value=>{if(!value)return '—';const [y,m,d]=value.split('-');return `${d}/${m}/${y}`};
-      const now=new Date();const pad=n=>String(n).padStart(2,'0');const todayISO=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
-      $('#startDate').value=todayISO;$('#startDate').max='2100-12-31';
-      today.innerHTML=`<b>${new Intl.DateTimeFormat('ar-IQ',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date())}</b>`;
-      const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(members));return true}catch{return false}};
-      const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-      const dayNames=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع'];
-      function initials(name){return (name.trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('')||'؟')}
-      function buildDayInputs(){
-        const count=Math.max(1,Math.min(7,Number($('#planDayCount').value)||3));
-        const previous=[...$('#dayPlans').querySelectorAll('.day-plan-field')].map(card=>({muscles:card.querySelector('[name="dayMuscles"]')?.value||'',plan:card.querySelector('[name="dayPlan"]')?.value||''}));
-        $('#dayPlans').innerHTML=Array.from({length:count},(_,i)=>`<div class="day-plan-field"><label for="dayMuscles${i+1}">العضلات المستهدفة · اليوم ${dayNames[i]}</label><input class="day-muscles-input" id="dayMuscles${i+1}" name="dayMuscles" required maxlength="120" placeholder="مثال: صدر وعضلة ثلاثية" value="${escapeHtml(previous[i]?.muscles||'')}" /><label class="plan-label" for="dayPlan${i+1}">الكورس التدريبي · اليوم ${dayNames[i]}</label><textarea id="dayPlan${i+1}" name="dayPlan" required maxlength="700" placeholder="اكتب التمارين والمجموعات والتكرارات">${escapeHtml(previous[i]?.plan||'')}</textarea></div>`).join('');
-      }
-      function courseSummary(entry){
-        if(!entry.courseType)return entry.course||'—';
-        const count=Array.isArray(entry.dayPlans)?entry.dayPlans.length:Number(entry.planDayCount)||0;
-        return `${entry.courseType} · ${count} أيام`;
-      }
-      function planDetailsHtml(entry){
-        const plans=Array.isArray(entry.dayPlans)?entry.dayPlans:[];
-        const info=`<div class="plan-info"><div><span>اسم المدرب</span>${escapeHtml(entry.trainerName||'—')}</div><div><span>نوع الكورس</span>${escapeHtml(entry.courseType||'—')}</div><div><span>تاريخ البدء</span>${fmtDate(entry.startDate)}</div>${!plans.length&&entry.targetMuscles?`<div><span>العضلات المستهدفة</span>${escapeHtml(entry.targetMuscles)}</div>`:''}</div>`;
-        const days=plans.length?plans.map((item,i)=>`<div class="plan-day"><strong>${escapeHtml(item.day||`اليوم ${dayNames[i]||i+1}`)}</strong><div class="day-muscles-detail"><span>العضلات المستهدفة</span>${escapeHtml(item.muscles||entry.targetMuscles||'—')}</div><p>${escapeHtml(item.plan||'—')}</p></div>`).join(''):`<div class="plan-day"><strong>الكورس التدريبي</strong><p>${escapeHtml(entry.course||'—')}</p></div>`;
-        return info+days;
-      }
-      function openPlan(id){
-        const entry=members.find(item=>item.id===id);if(!entry)return;
-        activePlanId=id;$('#planModalTitle').textContent=`خطة ${entry.name}`;$('#planDetails').innerHTML=planDetailsHtml(entry);$('#planModal').classList.add('show');
-      }
-      async function printPlan(id){
-        const entry=members.find(item=>item.id===id);if(!entry)return;
-        const plans=Array.isArray(entry.dayPlans)?entry.dayPlans:[];
-        const pagePlans=plans.length?plans:[{day:'الكورس التدريبي',muscles:entry.targetMuscles||'—',plan:entry.course||'—'}];
-        const memberInfo=`<section class="pdf-member"><div><span>اسم المشترك:</span><strong>${escapeHtml(entry.name)}</strong></div><div><span>اسم المدرب:</span><strong>${escapeHtml(entry.trainerName||'—')}</strong></div><div><span>الوزن:</span><strong>${escapeHtml(entry.weight)} كغم</strong></div><div><span>تاريخ بدء الكورس:</span><strong>${fmtDate(entry.startDate)}</strong></div><div><span>نوع الكورس:</span><strong>${escapeHtml(entry.courseType||'—')}</strong></div><div><span>عدد الأيام:</span><strong>${plans.length||entry.planDayCount||'—'}</strong></div></section>`;
-        const pages=pagePlans.map((day,index)=>`<article class="pdf-page"><img class="pdf-watermark" src="ultimate-gym-logo-header.png" alt="" /><header class="pdf-page-header"><img src="ultimate-gym-logo-header.png" alt="شعار ULTIMATE GYM" /><div class="pdf-page-title"><strong>ULTIMATE GYM</strong><span>خطة الكورس التدريبي</span></div><span class="pdf-page-count">${index+1} / ${pagePlans.length}</span></header>${index===0?memberInfo:''}<section class="pdf-day"><h2>${escapeHtml(day.day||`اليوم ${dayNames[index]||index+1}`)}</h2><p><strong>العضلات المستهدفة:</strong> ${escapeHtml(day.muscles||entry.targetMuscles||'—')}</p><p><strong>الخطة التدريبية:</strong></p><p>${escapeHtml(day.plan||'—')}</p></section></article>`).join('');
-        $('#pdfSheet').innerHTML=pages;
-        await Promise.all([...$('#pdfSheet').querySelectorAll('img')].map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve()));
-        const originalTitle=document.title;document.title=`ULTIMATE GYM - ${entry.name}`;
-        window.addEventListener('afterprint',()=>{document.title=originalTitle},{once:true});window.print();
-      }
-      function render(){
-        $('#totalCount').textContent=members.length;
-        const month=todayISO.slice(0,7);$('#monthCount').textContent=members.filter(x=>x.startDate?.startsWith(month)).length;
-        const weights=members.map(x=>Number(x.weight)).filter(Number.isFinite);$('#avgWeight').innerHTML=weights.length?`${(weights.reduce((a,b)=>a+b,0)/weights.length).toFixed(1)}<small>كغم</small>`:'—<small>كغم</small>';
-        $('#archiveFootCount').textContent=`${members.length} اشتراك محفوظ`;
-        const recent=members.slice().reverse().slice(0,5);
-        $('#recentList').innerHTML=recent.length?recent.map(x=>`<div class="archive-item"><div><div class="member-name"><span class="member-avatar">${escapeHtml(initials(x.name))}</span>${escapeHtml(x.name)}</div><div class="member-meta">بدء الكورس: ${fmtDate(x.startDate)} <span class="weight-pill">${escapeHtml(x.weight)} كغم</span><div class="member-trainer">المدرب: ${escapeHtml(x.trainerName||'—')}</div></div><div class="member-course">${escapeHtml(courseSummary(x))}</div></div><div class="entry-date">${fmtDate(x.savedAt)}</div></div>`).join(''):`<div class="empty"><div class="empty-icon">▤</div>لا توجد اشتراكات محفوظة بعد.<br>أضف أول مشترك ليظهر هنا.</div>`;
-        const q=$('#searchInput').value.trim().toLocaleLowerCase('ar');const visible=members.slice().reverse().filter(x=>`${x.name} ${x.trainerName||''} ${x.course||''} ${x.courseType||''} ${x.targetMuscles||''} ${(Array.isArray(x.dayPlans)?x.dayPlans:[]).map(day=>`${day.day||''} ${day.muscles||''} ${day.plan||''}`).join(' ')}`.toLocaleLowerCase('ar').includes(q));
-        $('#archiveRows').innerHTML=visible.length?visible.map(x=>`<div class="archive-row"><div class="archive-member-cell"><span class="member-name"><span class="member-avatar">${escapeHtml(initials(x.name))}</span>${escapeHtml(x.name)}</span><small class="member-trainer">المدرب: ${escapeHtml(x.trainerName||'—')}</small></div><span>${escapeHtml(x.weight)} كغم</span><span>${fmtDate(x.startDate)}</span><span class="archive-course-cell"><span class="archive-course" title="${escapeHtml(courseSummary(x))}">${escapeHtml(courseSummary(x))}</span><button class="plan-link" type="button" data-plan="${escapeHtml(x.id)}">عرض تفاصيل الخطة</button></span><button class="delete-btn" data-delete="${escapeHtml(x.id)}" aria-label="حذف ${escapeHtml(x.name)}" title="حذف من الأرشيف">×</button></div>`).join(''):`<div class="empty">${members.length?'لا توجد نتائج مطابقة للبحث.':'الأرشيف فارغ حاليًا.'}</div>`;
-        $('#archiveCountLabel').textContent=`${members.length} اشتراك`;
-      }
-      function showToast(message){$('#toastText').textContent=message;$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),2600)}
-      function setView(view){const dashboard=view==='dashboard',archive=view==='archive',newSubscription=view==='new',nutrition=view==='nutrition';$('#dashboardView').style.display=dashboard?'':'none';$('#archiveView').style.display=archive?'block':'none';$('#newSubscriptionView').style.display=newSubscription?'block':'none';$('#nutritionView').style.display=nutrition?'block':'none';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));window.scrollTo({top:0,behavior:'smooth'});if(newSubscription)setTimeout(()=>$('#memberName').focus({preventScroll:true}),0);if(nutrition)setTimeout(()=>$('#calcWeight').focus({preventScroll:true}),0);}
-      document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
-      $('#openArchive').addEventListener('click',()=>setView('archive'));$('#openArchive2').addEventListener('click',()=>setView('archive'));$('#backDashboard').addEventListener('click',()=>setView('new'));$('#searchInput').addEventListener('input',render);
-      $('#nutritionForm').addEventListener('submit',e=>{
-        e.preventDefault();const nutritionForm=e.currentTarget;if(!nutritionForm.reportValidity())return;
-        const data=new FormData(nutritionForm),weight=Number(data.get('weight')),height=Number(data.get('height')),age=Number(data.get('age'));
-        const sexAdjustment=data.get('sex')==='male'?5:-161,activity=Number(data.get('activity'));
-        const bmr=10*weight+6.25*height-5*age+sexAdjustment,maintenance=Math.round(bmr*activity);
-        const goal=data.get('goal'),goalFactor=goal==='loss'?0.85:goal==='gain'?1.10:1;
-        const calories=Math.round(maintenance*goalFactor/10)*10,proteinFactor=Number(data.get('proteinFactor'));
-        const proteinGrams=Math.round(weight*proteinFactor),fatPercent=Number(data.get('fatPercent'));
-        const fatCalories=Math.round(calories*fatPercent/100),remainingCalories=calories-(proteinGrams*4)-fatCalories;
-        if(remainingCalories<0){$('#nutritionOutput').innerHTML='<div class="nutrition-error">السعرات المختارة لا تكفي لنسبة البروتين والدهون المحددة. جرّب خفض أحدهما أو تغيير الهدف.</div>';return}
-        const carbsGrams=Math.round(remainingCalories/4),goalLabel=goal==='loss'?'خسارة وزن':goal==='gain'?'زيادة الكتلة':'المحافظة على الوزن';
-        const fmt=value=>new Intl.NumberFormat('ar-IQ').format(Math.round(value));
-        const proteinShare=Math.round(proteinGrams*4/calories*100),carbsShare=Math.round(carbsGrams*4/calories*100),fatGrams=Math.round(fatCalories/9);
-        $('#nutritionOutput').innerHTML=`<div class="calorie-target"><div><span>السعرات اليومية لهدف: ${goalLabel}</span><strong>${fmt(calories)}</strong><small>سعرة حرارية / يوم</small></div><span class="mini-tag">${goalLabel}</span></div><div class="energy-details"><div class="energy-detail"><span>سعرات المحافظة التقديرية</span><strong>${fmt(maintenance)} سعرة</strong></div><div class="energy-detail"><span>الأيض أثناء الراحة</span><strong>${fmt(bmr)} سعرة</strong></div></div><div class="macro-grid"><div class="macro-card"><span>البروتين</span><strong>${fmt(proteinGrams)}</strong><small>غرام / يوم</small><em>${proteinShare}% من السعرات</em></div><div class="macro-card"><span>الكاربوهيدرات</span><strong>${fmt(carbsGrams)}</strong><small>غرام / يوم</small><em>${carbsShare}% من السعرات</em></div><div class="macro-card"><span>الدهون</span><strong>${fmt(fatGrams)}</strong><small>غرام / يوم</small><em>${fatPercent}% من السعرات</em></div></div><p class="nutrition-note">تقدير عام للبالغين: السعرات من الوزن والطول والعمر ومستوى النشاط، والبروتين حسب ${proteinFactor} غ/كغم، والدهون ${fatPercent}% من السعرات. راجع مختصًا لتخصيص الخطة حسب حالتك.</p>`;
-      });
-      $('#nutritionForm').addEventListener('reset',()=>setTimeout(()=>{$('#nutritionOutput').innerHTML='<div class="empty"><div class="empty-icon">⌁</div>أدخل البيانات لعرض السعرات والمغذيات المطلوبة.</div>'},0));
-      $('#planDayCount').addEventListener('change',buildDayInputs);buildDayInputs();
-      form.addEventListener('submit',e=>{
-        e.preventDefault();if(!form.reportValidity())return;
-        const data=new FormData(form),dayCount=Number(data.get('planDayCount'));
-        const courseType=String(data.get('courseType'));
-        const musclesByDay=data.getAll('dayMuscles');
-        const dayPlans=data.getAll('dayPlan').map((plan,index)=>({day:`اليوم ${dayNames[index]}`,muscles:String(musclesByDay[index]||'').trim(),plan:String(plan).trim()}));
-        const targetMuscles=dayPlans.map(day=>`${day.day}: ${day.muscles}`).join('، ');
-        const entry={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name:String(data.get('name')).trim(),trainerName:String(data.get('trainerName')||'').trim(),weight:Number(data.get('weight')),startDate:String(data.get('startDate')),courseType,targetMuscles,planDayCount:dayCount,dayPlans,course:`${courseType} · ${dayCount} أيام`,savedAt:todayISO};
-        members.push(entry);if(!persist()){members.pop();showToast('تعذّر الحفظ. تحقّق من مساحة التخزين.');return}
-        render();$('#receipt').innerHTML=`<div class="receipt-line"><span>اسم المشترك</span><b>${escapeHtml(entry.name)}</b></div><div class="receipt-line"><span>اسم المدرب</span><b>${escapeHtml(entry.trainerName||'—')}</b></div><div class="receipt-line"><span>الوزن</span><b>${escapeHtml(entry.weight)} كغم</b></div><div class="receipt-line"><span>تاريخ البدء</span><b>${fmtDate(entry.startDate)}</b></div><div class="receipt-line"><span>نوع الكورس</span><b>${escapeHtml(entry.courseType)}</b></div>${entry.dayPlans.map(day=>`<div class="plan-day"><strong>${escapeHtml(day.day)}</strong><div class="day-muscles-detail"><span>العضلات المستهدفة</span>${escapeHtml(day.muscles)}</div><p>${escapeHtml(day.plan)}</p></div>`).join('')}`;
-        modal.classList.add('show');form.reset();
-      });
-      $('#closeModal').addEventListener('click',()=>{modal.classList.remove('show');showToast('تم حفظ الاشتراك في الأرشيف')});modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('show')});
-      $('#closePlanModal').addEventListener('click',()=>$('#planModal').classList.remove('show'));$('#planModal').addEventListener('click',e=>{if(e.target===$('#planModal'))$('#planModal').classList.remove('show')});
-      $('#printPlan').addEventListener('click',()=>{if(activePlanId)printPlan(activePlanId)});
-      document.addEventListener('keydown',e=>{if(e.key==='Escape'){modal.classList.remove('show');$('#planModal').classList.remove('show');$('#installModal').classList.remove('show')}});
-      const installBtn=$('#installApp'),installModal=$('#installModal');let deferredInstallPrompt=null;
-      if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)installBtn.hidden=true;
-      window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;installBtn.hidden=false});
-      installBtn.addEventListener('click',async()=>{
-        if(!deferredInstallPrompt){installModal.classList.add('show');return}
-        deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;
-        if(choice.outcome==='accepted')installBtn.hidden=true;
-      });
-      window.addEventListener('appinstalled',()=>{installBtn.hidden=true;showToast('تم تثبيت ULTIMATE GYM على هاتفك')});
-      $('#closeInstallModal').addEventListener('click',()=>installModal.classList.remove('show'));installModal.addEventListener('click',e=>{if(e.target===installModal)installModal.classList.remove('show')});
-      if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-      $('#archiveRows').addEventListener('click',e=>{const planBtn=e.target.closest('[data-plan]');if(planBtn){openPlan(planBtn.dataset.plan);return}const btn=e.target.closest('[data-delete]');if(!btn)return;members=members.filter(x=>x.id!==btn.dataset.delete);persist();render();showToast('تم حذف الاشتراك من الأرشيف')});
-      form.addEventListener('reset',()=>setTimeout(()=>{$('#startDate').value=todayISO;$('#planDayCount').value='3';buildDayInputs()},0));render();
-    })();
-  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase/config.js"></script>
+  <script src="./app-secure.js"></script>
 </body>
 </html>
 
