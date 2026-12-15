@@ -1,0 +1,17 @@
+{
+  "id": "./ULTIMATE-GYM.html",
+  "name": "ULTIMATE GYM | نادي اللياقة",
+  "short_name": "ULTIMATE GYM",
+  "description": "إدارة اشتراكات وخطط ULTIMATE GYM وحساب الاحتياج الغذائي.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./ULTIMATE-GYM.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#11130f",
+  "theme_color": "#11130f",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
