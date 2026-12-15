@@ -138,8 +138,8 @@
     signUpMode = signUp;
     $('#loginForm').hidden = signUp;
     $('#signupForm').hidden = !signUp;
-    $('#authModeSwitch').textContent = signUp ? 'لديك حساب؟ سجّل الدخول' : 'مشترك جديد؟ أنشئ حسابًا';
-    $('#authTitle').textContent = signUp ? 'إنشاء حساب مشترك' : 'ULTIMATE GYM';
+    $('#authModeSwitch').textContent = signUp ? 'لديك حساب؟ سجّل الدخول' : 'أول مرة؟ أنشئ حسابًا';
+    $('#authTitle').textContent = signUp ? 'إنشاء حساب جديد' : 'ULTIMATE GYM';
     setAuthMessage('', false);
   }
   $('#authModeSwitch').addEventListener('click', () => setAuthMode(!signUpMode));
