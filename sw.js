@@ -1,9 +1,9 @@
-const CACHE_NAME = 'ultimate-gym-pwa-v9';
+const CACHE_NAME = 'ultimate-gym-pwa-v10';
 const APP_SHELL = [
   './index.html',
   './ULTIMATE-GYM.html',
-  './app-secure.js?v=9',
-  './supabase/config.js?v=9',
+  './app-secure.js?v=10',
+  './supabase/config.js?v=10',
   './manifest.webmanifest',
   './ultimate-gym-logo.png',
   './ultimate-gym-logo-header.png',
