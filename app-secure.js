@@ -51,8 +51,9 @@
   }
   function updateLegacyNotice() {
     const pending = pendingLegacy();
-    $('#legacyNotice').hidden = currentRole !== 'admin' || pending.length === 0;
-    $('#legacyCount').textContent = String(pending.length);
+    const notice = $('#legacyNotice');
+    if (notice) notice.hidden = currentRole !== 'admin' || pending.length === 0;
+    setText('#legacyCount', String(pending.length));
   }
   const initials = name => (String(name || '').trim().split(/\s+/).slice(0, 2).map(word => word[0] || '').join('') || '؟');
   const normalizeMember = row => ({
@@ -93,7 +94,8 @@
     document.querySelectorAll('.admin-only').forEach(node => { node.hidden = !isAdmin; });
     setText('#profileTitle', isAdmin ? 'مدير النادي' : 'حساب مشترك');
     setText('#profileEmail', currentUser && currentUser.email || 'ULTIMATE GYM');
-    $('#topbarEyebrow').innerHTML = '<span class="live"></span>' + (isAdmin ? 'مركز إدارة النادي' : 'مساحة المشترك');
+    const eyebrow = $('#topbarEyebrow');
+    if (eyebrow) eyebrow.innerHTML = '<span class="live"></span>' + (isAdmin ? 'مركز إدارة النادي' : 'مساحة المشترك');
     setText('#dashboardView .card-title', isAdmin ? 'أحدث الاشتراكات' : 'اشتراكاتي');
     setText('#dashboardView .card-sub', isAdmin ? 'آخر الاشتراكات المحفوظة' : 'اشتراكاتك وخططك التدريبية فقط');
     setText('#archiveView h1', isAdmin ? 'أرشيف الاشتراكات' : 'اشتراكاتي');
@@ -325,14 +327,15 @@
     window.print();
   }
   function render() {
-    $('#totalCount').textContent = members.length;
+    setText('#totalCount', String(members.length));
     const month = todayISO.slice(0, 7);
-    $('#monthCount').textContent = members.filter(entry => entry.startDate && entry.startDate.startsWith(month)).length;
+    setText('#monthCount', String(members.filter(entry => entry.startDate && entry.startDate.startsWith(month)).length));
     const weights = members.map(entry => Number(entry.weight)).filter(Number.isFinite);
-    $('#avgWeight').innerHTML = weights.length ?
+    const avgWeight = $('#avgWeight');
+    if (avgWeight) avgWeight.innerHTML = weights.length ?
       (weights.reduce((sum, value) => sum + value, 0) / weights.length).toFixed(1) + '<small>كغم</small>' :
       '—<small>كغم</small>';
-    $('#archiveFootCount').textContent = members.length + ' اشتراك محفوظ';
+    setText('#archiveFootCount', members.length + ' اشتراك محفوظ');
     const recent = members.slice(0, 5);
     $('#recentList').innerHTML = recent.length ? recent.map(entry =>
       '<div class="archive-item"><div><div class="member-name"><span class="member-avatar">' +
@@ -362,7 +365,7 @@
       (currentRole === 'admin' ? '<button class="delete-btn" data-delete="' + escapeHtml(entry.id) +
       '" aria-label="حذف ' + escapeHtml(entry.name) + '" title="حذف من الأرشيف">×</button>' : '') + '</div>'
     ).join('') : '<div class="empty">' + (members.length ? 'لا توجد نتائج مطابقة للبحث.' : 'الأرشيف فارغ حاليًا.') + '</div>';
-    $('#archiveCountLabel').textContent = members.length + ' اشتراك';
+    setText('#archiveCountLabel', members.length + ' اشتراك');
   }
   function showToast(message) {
     $('#toastText').textContent = message;
