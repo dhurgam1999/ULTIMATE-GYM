@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ultimate-gym-pwa-v1';
+const CACHE_NAME = 'ultimate-gym-pwa-v2';
 const APP_SHELL = [
   './index.html',
   './ULTIMATE-GYM.html',
@@ -49,3 +49,4 @@ self.addEventListener('fetch', event => {
     })
   );
 });
+
