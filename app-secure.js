@@ -141,11 +141,25 @@
     $('#loginForm').hidden = signUp;
     $('#signupForm').hidden = !signUp;
     $('#verifyForm').hidden = true;
+    $('#openVerifyForm').hidden = signUp;
     $('#authModeSwitch').textContent = signUp ? 'لديك حساب؟ سجّل الدخول' : 'أول مرة؟ أنشئ حسابًا';
     $('#authTitle').textContent = signUp ? 'إنشاء حساب جديد' : 'ULTIMATE GYM';
     setAuthMessage('', false);
   }
   $('#authModeSwitch').addEventListener('click', () => verifyMode ? setAuthMode(false) : setAuthMode(!signUpMode));
+  $('#openVerifyForm').addEventListener('click', () => {
+    signUpMode = false;
+    verifyMode = true;
+    $('#loginForm').hidden = true;
+    $('#signupForm').hidden = true;
+    $('#verifyForm').hidden = false;
+    $('#openVerifyForm').hidden = true;
+    $('#verifyEmail').value = $('#loginEmail').value.trim();
+    $('#verifyToken').value = '';
+    $('#authTitle').textContent = 'تأكيد البريد الإلكتروني';
+    $('#authModeSwitch').textContent = 'العودة إلى تسجيل الدخول';
+    setAuthMessage('أدخل الرمز المرسل إلى بريدك الإلكتروني.', false);
+  });
   $('#loginForm').addEventListener('submit', async event => {
     event.preventDefault();
     if (!event.currentTarget.reportValidity()) return;
@@ -190,6 +204,7 @@
       $('#loginForm').hidden = true;
       $('#signupForm').hidden = true;
       $('#verifyForm').hidden = false;
+      $('#openVerifyForm').hidden = true;
       $('#verifyEmail').value = email;
       $('#authTitle').textContent = 'تأكيد البريد الإلكتروني';
       $('#authModeSwitch').textContent = 'العودة إلى تسجيل الدخول';
