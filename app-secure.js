@@ -1,5 +1,9 @@
 (() => {
   const $ = selector => document.querySelector(selector);
+  const setText = (selector, value) => {
+    const element = $(selector);
+    if (element) element.textContent = value;
+  };
   const config = window.ULTIMATE_GYM_SUPABASE;
   const authScreen = $('#authScreen');
   const appShell = $('#appShell');
@@ -72,6 +76,7 @@
     return message || 'حدث خطأ غير متوقع. حاول مرة أخرى.';
   };
   const setAuthMessage = (message, isError) => {
+    if (!authMessage) return;
     authMessage.textContent = message;
     authMessage.classList.toggle('auth-error', Boolean(isError));
   };
@@ -86,14 +91,15 @@
   function applyRole() {
     const isAdmin = currentRole === 'admin';
     document.querySelectorAll('.admin-only').forEach(node => { node.hidden = !isAdmin; });
-    $('#profileTitle').textContent = isAdmin ? 'مدير النادي' : 'حساب مشترك';
-    $('#profileEmail').textContent = currentUser && currentUser.email || 'ULTIMATE GYM';
+    setText('#profileTitle', isAdmin ? 'مدير النادي' : 'حساب مشترك');
+    setText('#profileEmail', currentUser && currentUser.email || 'ULTIMATE GYM');
     $('#topbarEyebrow').innerHTML = '<span class="live"></span>' + (isAdmin ? 'مركز إدارة النادي' : 'مساحة المشترك');
-    $('#dashboardView .card-title').textContent = isAdmin ? 'أحدث الاشتراكات' : 'اشتراكاتي';
-    $('#dashboardView .card-sub').textContent = isAdmin ? 'آخر الاشتراكات المحفوظة' : 'اشتراكاتك وخططك التدريبية فقط';
-    $('#archiveView h1').textContent = isAdmin ? 'أرشيف الاشتراكات' : 'اشتراكاتي';
-    $('#archiveView .hero p').textContent = isAdmin ? 'كل اشتراكات النادي التي تديرها.' : 'لا تظهر هنا إلا اشتراكات حسابك.';
-    $('#archiveView .archive-row.header span:last-child').hidden = !isAdmin;
+    setText('#dashboardView .card-title', isAdmin ? 'أحدث الاشتراكات' : 'اشتراكاتي');
+    setText('#dashboardView .card-sub', isAdmin ? 'آخر الاشتراكات المحفوظة' : 'اشتراكاتك وخططك التدريبية فقط');
+    setText('#archiveView h1', isAdmin ? 'أرشيف الاشتراكات' : 'اشتراكاتي');
+    setText('#archiveView .hero p', isAdmin ? 'كل اشتراكات النادي التي تديرها.' : 'لا تظهر هنا إلا اشتراكات حسابك.');
+    const archiveDeleteHeading = $('#archiveView .archive-row.header span:last-child');
+    if (archiveDeleteHeading) archiveDeleteHeading.hidden = !isAdmin;
   }
   async function loadAccount(user) {
     const profileResult = await client.from('profiles').select('role').eq('id', user.id).single();
@@ -128,7 +134,7 @@
       await loadAccount(user);
       setAuthMessage('');
     } catch (error) {
-      await client.auth.signOut();
+      try { await client.auth.signOut(); } catch (_) {}
       showAuth(databaseMessage(error));
     }
   }
