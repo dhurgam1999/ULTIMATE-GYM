@@ -134,15 +134,18 @@
   }
 
   let signUpMode = false;
+  let verifyMode = false;
   function setAuthMode(signUp) {
     signUpMode = signUp;
+    verifyMode = false;
     $('#loginForm').hidden = signUp;
     $('#signupForm').hidden = !signUp;
+    $('#verifyForm').hidden = true;
     $('#authModeSwitch').textContent = signUp ? 'لديك حساب؟ سجّل الدخول' : 'أول مرة؟ أنشئ حسابًا';
     $('#authTitle').textContent = signUp ? 'إنشاء حساب جديد' : 'ULTIMATE GYM';
     setAuthMessage('', false);
   }
-  $('#authModeSwitch').addEventListener('click', () => setAuthMode(!signUpMode));
+  $('#authModeSwitch').addEventListener('click', () => verifyMode ? setAuthMode(false) : setAuthMode(!signUpMode));
   $('#loginForm').addEventListener('submit', async event => {
     event.preventDefault();
     if (!event.currentTarget.reportValidity()) return;
@@ -165,11 +168,12 @@
     event.preventDefault();
     if (!event.currentTarget.reportValidity()) return;
     const data = new FormData(event.currentTarget);
+    const email = String(data.get('email')).trim().toLowerCase();
     const button = event.currentTarget.querySelector('button[type="submit"]');
     button.disabled = true;
     setAuthMessage('جارٍ إنشاء الحساب…', false);
     const result = await client.auth.signUp({
-      email: String(data.get('email')).trim().toLowerCase(),
+      email:email,
       password: String(data.get('password')),
       options: { emailRedirectTo: location.origin + location.pathname }
     });
@@ -181,9 +185,47 @@
     if (result.data.session && result.data.user) {
       await acceptSession(result.data.user);
     } else {
-      setAuthMode(false);
-      setAuthMessage('أُنشئ الحساب. افتح رسالة التأكيد التي وصلتك إلى البريد، ثم ارجع إلى الموقع وسجّل الدخول.', false);
+      signUpMode = false;
+      verifyMode = true;
+      $('#loginForm').hidden = true;
+      $('#signupForm').hidden = true;
+      $('#verifyForm').hidden = false;
+      $('#verifyEmail').value = email;
+      $('#authTitle').textContent = 'تأكيد البريد الإلكتروني';
+      $('#authModeSwitch').textContent = 'العودة إلى تسجيل الدخول';
+      setAuthMessage('أدخل الرمز المرسل إلى بريدك، أو افتح رابط التأكيد في الرسالة.', false);
     }
+  });
+  $('#verifyForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!event.currentTarget.reportValidity()) return;
+    const data = new FormData(event.currentTarget);
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    button.disabled = true;
+    setAuthMessage('جارٍ تأكيد الرمز…', false);
+    const result = await client.auth.verifyOtp({
+      email:String(data.get('email')).trim().toLowerCase(),
+      token:String(data.get('token')).trim(),
+      type:'email'
+    });
+    button.disabled = false;
+    if (result.error) {
+      setAuthMessage('لم يُقبل الرمز. تأكد من إدخاله كما وصل، أو أعد إرسال رسالة تأكيد جديدة.', true);
+      return;
+    }
+    verifyMode = false;
+    await acceptSession(result.data.user);
+  });
+  $('#resendVerification').addEventListener('click', async () => {
+    const email = $('#verifyEmail').value.trim().toLowerCase();
+    if (!email) { setAuthMessage('أدخل بريدك الإلكتروني أولاً.', true); return; }
+    const result = await client.auth.resend({
+      type:'signup',
+      email:email,
+      options:{ emailRedirectTo:location.origin + location.pathname }
+    });
+    if (result.error) { setAuthMessage(databaseMessage(result.error), true); return; }
+    setAuthMessage('أُعيد إرسال رسالة التأكيد إلى بريدك.', false);
   });
   $('#signOutBtn').addEventListener('click', async () => {
     await client.auth.signOut();
