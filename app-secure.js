@@ -77,6 +77,11 @@
     if (message.includes('Failed to fetch')) return 'تعذّر الاتصال بقاعدة البيانات. تحقق من الإنترنت.';
     return message || 'حدث خطأ غير متوقع. حاول مرة أخرى.';
   };
+  async function reserveEmailSend(email) {
+    const result = await client.rpc('reserve_ultimate_gym_email_send', { target_email:String(email || '').trim().toLowerCase() });
+    if (result.error) throw new Error(databaseMessage(result.error));
+    if (result.data !== true) throw new Error('وصل هذا البريد إلى الحد الأقصى: 8 رسائل خلال ساعة. حاول بعد انتهاء الساعة.');
+  }
   const setAuthMessage = (message, isError) => {
     if (!authMessage) return;
     authMessage.textContent = message;
@@ -229,6 +234,14 @@
     const email = String(data.get('email')).trim().toLowerCase();
     const button = event.currentTarget.querySelector('button[type="submit"]');
     button.disabled = true;
+    setAuthMessage('جارٍ التحقق من حد الإرسال…', false);
+    try {
+      await reserveEmailSend(email);
+    } catch (error) {
+      button.disabled = false;
+      setAuthMessage(databaseMessage(error), true);
+      return;
+    }
     setAuthMessage('جارٍ إنشاء الحساب…', false);
     const result = await client.auth.signUp({
       email:email,
@@ -278,13 +291,22 @@
   $('#resendVerification').addEventListener('click', async () => {
     const email = $('#verifyEmail').value.trim().toLowerCase();
     if (!email) { setAuthMessage('أدخل بريدك الإلكتروني أولاً.', true); return; }
-    const result = await client.auth.resend({
-      type:'signup',
-      email:email,
-      options:{ emailRedirectTo:location.origin + location.pathname }
-    });
-    if (result.error) { setAuthMessage(databaseMessage(result.error), true); return; }
-    setAuthMessage('أُعيد إرسال رسالة التأكيد إلى بريدك.', false);
+    const button = $('#resendVerification');
+    button.disabled = true;
+    try {
+      await reserveEmailSend(email);
+      const result = await client.auth.resend({
+        type:'signup',
+        email:email,
+        options:{ emailRedirectTo:location.origin + location.pathname }
+      });
+      if (result.error) { setAuthMessage(databaseMessage(result.error), true); return; }
+      setAuthMessage('أُعيد إرسال رسالة التأكيد إلى بريدك.', false);
+    } catch (error) {
+      setAuthMessage(databaseMessage(error), true);
+    } finally {
+      button.disabled = false;
+    }
   });
   $('#signOutBtn').addEventListener('click', async () => {
     await client.auth.signOut();
