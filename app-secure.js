@@ -42,6 +42,8 @@
     'عداد الخطوات اليومي':'Daily step counter','عدّ تقريبي باستخدام حساس حركة الهاتف':'Estimated count using your phone’s motion sensor',
     'تابع تقدمك نحو هدفك اليومي':'Track your progress toward your daily goal','حساس الحركة':'Motion sensor','من 10,000':'of 10,000','الهدف اليومي':'Daily goal','نسبة تحقيق الهدف اليومي':'Daily goal completion',
     'اليوم':'Today','خطوات اليوم':'Today’s steps','خطوة':'steps','السعرات المحروقة':'Calories burned','السعرات المحروقة تقديريًا':'Estimated calories burned','سعرة حرارية':'calories',
+    'الوزن الافتراضي: 70 كغم':'Default weight: 70 kg','وزنك: ':'Your weight: ','تقدير السعرات مؤقتًا على وزن 70 كغم حتى تدخل وزنك.':'Calories are estimated using 70 kg until you enter your weight.',
+    'يعمل العداد أثناء بقاء الصفحة مفتوحة؛ يتوقف عند إغلاقها أو انتقالها للخلفية. يُحفظ عدد الخطوات على هذا الجهاز.':'The counter works while this page is open; it pauses when closed or sent to the background. Steps are saved on this device.',
     'ابدأ عد الخطوات':'Start step counter','إيقاف العداد':'Pause counter','تصفير عداد اليوم':'Reset today’s count',
     'أدخل وزنك في الحاسبة لحساب السعرات. يعمل العداد أثناء بقاء الصفحة مفتوحة؛ يتوقف عند إغلاقها أو انتقالها للخلفية.':'Enter your weight in the calculator to estimate calories. The counter works while this page is open; it pauses when you close or background the app.',
     'يُحفظ عدد الخطوات على هذا الجهاز.':'Your step count is saved on this device.',
@@ -207,7 +209,7 @@
   const STEP_STORAGE_PREFIX = 'ultimate-gym-steps-v1:';
   let stepState = { date:'', steps:0 };
   let stepCounterRunning = false;
-  let stepStatusMessage = 'أدخل وزنك في الحاسبة لحساب السعرات. يعمل العداد أثناء بقاء الصفحة مفتوحة؛ يتوقف عند إغلاقها أو انتقالها للخلفية.';
+  let stepStatusMessage = 'يعمل العداد أثناء بقاء الصفحة مفتوحة؛ يتوقف عند إغلاقها أو انتقالها للخلفية. يُحفظ عدد الخطوات على هذا الجهاز.';
   let previousMotionMagnitude = 0;
   let lastAcceptedStepAt = 0;
   let motionEventSeen = false;
@@ -221,11 +223,14 @@
     if (!$('#stepCount')) return;
     const locale = currentLanguage === 'ar' ? 'ar-IQ' : 'en-US';
     const number = value => new Intl.NumberFormat(locale).format(Math.max(0, Math.round(value)));
-    const weight = Number($('#calcWeight').value);
-    const calories = Number.isFinite(weight) && weight >= 30 && weight <= 300 ? stepState.steps * weight * 0.0005 : null;
+    const enteredWeight = Number($('#calcWeight').value);
+    const hasEnteredWeight = Number.isFinite(enteredWeight) && enteredWeight >= 30 && enteredWeight <= 300;
+    const weight = hasEnteredWeight ? enteredWeight : 70;
+    const calories = Math.round(stepState.steps * weight * 0.0005);
     const progress = Math.min(100, stepState.steps / 10000 * 100);
     setText('#stepCount', number(stepState.steps));
-    setText('#stepCalories', calories == null ? '—' : number(calories));
+    setText('#stepCalories', number(calories));
+    setText('#stepCaloriesBasis', hasEnteredWeight ? 'وزنك: ' + number(weight) + ' كغم' : 'الوزن الافتراضي: 70 كغم');
     setText('#stepProgressText', number(progress) + '%');
     const ring = $('#stepRing');
     if (ring) ring.style.setProperty('--progress', progress + '%');
@@ -319,8 +324,6 @@
       motionEventSeen = false;
       stepCounterRunning = true;
       stepStatusMessage = 'العداد يعمل. ضع الهاتف في جيبك وامشِ بشكل طبيعي.';
-      const weight = Number($('#calcWeight').value);
-      if (!Number.isFinite(weight) || weight < 30 || weight > 300) stepStatusMessage += ' أدخل وزنك في الحاسبة لتقدير السعرات.';
       window.addEventListener('devicemotion', handleDeviceMotion, false);
       updateStepCounterUI();
       motionTimeout = setTimeout(() => {
