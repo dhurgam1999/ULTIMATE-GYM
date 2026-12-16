@@ -25,7 +25,7 @@
     'عدد أيام الكورس':'Number of training days','يوم واحد':'1 day','يومان':'2 days','3 أيام':'3 days','4 أيام':'4 days','5 أيام':'5 days','6 أيام':'6 days','7 أيام':'7 days',
     'حفظ الاشتراك في الأرشيف':'Save subscription to archive','مسح الحقول':'Clear fields',
     'أدخل بريد المشترك بدقة؛ سيستخدم البريد نفسه لإنشاء حسابه وعرض بياناته فقط.':'Enter the member’s email carefully. They will use it to create an account and view their own details.',
-    'أرشيف الاشتراكات':'Subscription archive','كل الاشتراكات المحفوظة في ULTIMATE GYM.':'All subscriptions saved in ULTIMATE GYM.',
+    'أرشيف الاشتراكات':'Subscription archive','كل الاشتراكات المحفوظة في ULTIMATE GYM.':'All subscriptions saved in ULTIMATE GYM.','ابحث عن مشترك':'Search members',
     'ابحث عن مشترك...':'Search members...','المشترك':'Member','تاريخ البدء':'Start date','الكورس':'Program','حذف':'Delete','مزامن عبر حساب ULTIMATE GYM':'Synced through ULTIMATE GYM',
     'حاسبة الاحتياج اليومي':'Daily needs calculator','تقدير السعرات وتوزيع البروتين والكاربوهيدرات والدهون.':'Estimate calories and your protein, carbohydrate, and fat targets.',
     'حساب مجاني:':'Free account:','يمكنك استخدام حاسبة السعرات الآن. لعرض اشتراكك والكورس التدريبي، اطلب من إدارة النادي ربط اشتراك ببريدك الإلكتروني.':'You can use the calorie calculator now. To view a subscription and training plan, ask the club to link one to your email.',
