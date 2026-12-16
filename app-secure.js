@@ -15,6 +15,7 @@
   let currentUser = null;
   let currentRole = null;
   let isOwner = false;
+  let hasMembership = false;
   const LEGACY_KEY = 'ultimate-gym-subscriptions-v1';
   const LEGACY_IMPORTED_KEY = 'ultimate-gym-subscriptions-v1-imported';
 
@@ -95,6 +96,7 @@
     currentUser = null;
     currentRole = null;
     isOwner = false;
+    hasMembership = false;
     members = [];
     appShell.hidden = true;
     authScreen.hidden = false;
@@ -104,7 +106,11 @@
     const isAdmin = currentRole === 'admin';
     document.querySelectorAll('.admin-only').forEach(node => { node.hidden = !isAdmin; });
     document.querySelectorAll('.owner-only').forEach(node => { node.hidden = !isOwner; });
-    setText('#profileTitle', isAdmin ? 'مدير النادي' : 'حساب مشترك');
+    document.querySelectorAll('.subscription-only').forEach(node => { node.hidden = !isAdmin && !hasMembership; });
+    appShell.classList.toggle('calculator-only', !isAdmin && !hasMembership);
+    const membershipNotice = $('#membershipPendingNotice');
+    if (membershipNotice) membershipNotice.hidden = isAdmin || hasMembership;
+    setText('#profileTitle', isAdmin ? 'مدير النادي' : hasMembership ? 'حساب مشترك' : 'حساب مجاني');
     setText('#profileEmail', currentUser && currentUser.email || 'ULTIMATE GYM');
     const eyebrow = $('#topbarEyebrow');
     if (eyebrow) eyebrow.innerHTML = '<span class="live"></span>' + (isAdmin ? 'مركز إدارة النادي' : 'مساحة المشترك');
@@ -149,17 +155,17 @@
     const role = profileResult.data.role;
     if (role === 'member') {
       const claim = await client.rpc('claim_ultimate_gym_membership');
-      if (claim.error) throw new Error(databaseMessage(claim.error));
+      if (claim.error && !String(claim.error.message || '').includes('لا يوجد اشتراك مرتبط بهذا البريد')) {
+        throw new Error(databaseMessage(claim.error));
+      }
     } else if (role !== 'admin') {
       throw new Error('هذا الحساب لا يملك صلاحية استخدام التطبيق.');
     }
     const result = await client.from('members').select('*').order('saved_at', { ascending:false });
     if (result.error) throw new Error(databaseMessage(result.error));
-    if (role === 'member' && (!result.data || result.data.length === 0)) {
-      throw new Error('لم يُربط اشتراك بهذا البريد. تواصل مع إدارة النادي.');
-    }
     currentUser = user;
     currentRole = role;
+    hasMembership = role === 'admin' || Boolean(result.data && result.data.length);
     isOwner = false;
     if (role === 'admin') {
       try {
@@ -173,7 +179,7 @@
     appShell.hidden = false;
     render();
     updateLegacyNotice();
-    setView('dashboard');
+    setView(role === 'admin' || hasMembership ? 'dashboard' : 'nutrition');
   }
   async function acceptSession(user) {
     try {
@@ -435,6 +441,7 @@
     setTimeout(() => $('#toast').classList.remove('show'), 2600);
   }
   function setView(view) {
+    if (currentRole !== 'admin' && !hasMembership && view !== 'nutrition') view = 'nutrition';
     if (view === 'new' && currentRole !== 'admin') view = 'dashboard';
     if (view === 'admins' && !isOwner) view = 'dashboard';
     const dashboard = view === 'dashboard';
