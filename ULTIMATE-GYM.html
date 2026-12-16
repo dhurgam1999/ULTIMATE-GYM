@@ -30,6 +30,8 @@
     @media(max-width:700px){.nav{grid-template-columns:repeat(5,minmax(0,1fr))}.nutrition-grid{gap:13px}.macro-grid{gap:6px}.macro-card{padding:11px 5px}}
     @media(max-width:700px){.app.calculator-only .nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
     .settings-view{display:none}.settings-card{max-width:850px;margin-bottom:17px}.settings-form{padding:19px}.settings-language{max-width:360px}.settings-language select{width:100%;background:#12140f;border:1px solid #373b32;border-radius:8px;padding:11px 12px;color:var(--text);outline:none}.settings-description{color:var(--muted);font-size:10px;line-height:1.9;margin:0 0 15px}.settings-view .admin-management-view{display:block}.settings-view .admin-management-view .hero{margin-top:24px}
+    .steps-card{grid-column:1/-1}.steps-counter-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:18px 19px 12px}.steps-metric{padding:15px 17px;border:1px solid #30342b;border-radius:10px;background:#141610}.steps-metric span{display:block;color:var(--muted);font-size:10px}.steps-metric strong{display:block;color:var(--lime);font-family:'Barlow Condensed',sans-serif;font-size:clamp(30px,5vw,46px);line-height:1.15;margin:7px 0}.steps-metric small{font-size:10px;color:#b5bcaa}.steps-actions{display:flex;gap:9px;padding:4px 19px 0}.steps-actions .primary{flex:1}.steps-card .hint{padding:0 19px 16px;margin-top:12px}
+    @media(max-width:520px){.steps-counter-grid{grid-template-columns:1fr;padding:15px}.steps-actions{padding:3px 15px 0}.steps-card .hint{padding:0 15px 15px}}
     html[dir="ltr"] body{font-family:Arial,Tahoma,sans-serif}html[dir="ltr"] .sidebar{border-left:0;border-right:1px solid #25281f}html[dir="ltr"] .nav button,html[dir="ltr"] .plan-details,html[dir="ltr"] .archive-toolbar,html[dir="ltr"] .archive-row,html[dir="ltr"] .legacy-row,html[dir="ltr"] .install-steps,html[dir="ltr"] .auth-card form,html[dir="ltr"] .receipt{text-align:left}html[dir="ltr"] .profile-copy{text-align:left}html[dir="ltr"] .side-note .dot{margin-left:0;margin-right:7px}html[dir="ltr"] .archive-course-cell{align-items:flex-start}html[dir="ltr"] .archive-member-cell{text-align:left}html[dir="ltr"] .plan-link{text-align:left}html[dir="ltr"] .today b{margin-right:0;margin-left:5px}
     [hidden]{display:none!important}.auth-screen{position:relative;z-index:10;min-height:100vh;display:grid;place-items:center;padding:24px;background:#11130fc9;backdrop-filter:blur(3px)}.auth-card{width:min(430px,100%);padding:28px;background:#191c17;border:1px solid #393f2f;border-radius:16px;box-shadow:var(--shadow);text-align:center}.auth-logo{width:94px;height:94px;object-fit:contain;margin-bottom:8px}.auth-card h1{direction:ltr;font-family:'Barlow Condensed',sans-serif;font-size:32px;letter-spacing:1px;margin:0;color:var(--lime)}.auth-card>p{margin:6px 0 22px;color:var(--muted);font-size:10px;line-height:1.9}.auth-card form{text-align:right}.auth-card .primary{width:100%;margin-top:6px}.auth-switch{border:0;background:none;color:var(--lime);font-size:10px;margin-top:15px}.auth-message{min-height:22px;color:#ffd28b;font-size:10px;line-height:1.8;margin:12px 0 0!important}.auth-error{color:#ffaaa3!important}.signout-btn{border:1px solid #393d33;background:#24271f;color:#c9cdbf;border-radius:8px;padding:8px 10px;font-size:9px}.admin-only[hidden]{display:none!important}
     .legacy-notice{margin:-11px 0 20px;border-color:#49563a;background:linear-gradient(120deg,#20251a,#191c17)}.legacy-notice .card-head{border:0}.legacy-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.8fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #30342b;text-align:right}.legacy-row:last-child{border-bottom:0}.legacy-row small{display:block;color:var(--muted);margin-top:4px}.legacy-rows{max-height:45vh;overflow:auto;margin:12px 0}.legacy-rows input{width:100%;background:#12140f;border:1px solid #373b32;border-radius:8px;padding:10px;color:var(--text);direction:ltr;text-align:left}.legacy-actions{display:flex;gap:8px}.legacy-actions>*{flex:1}
@@ -162,6 +164,15 @@
             <div class="card-head"><div><div class="card-title">النتيجة اليومية</div><div class="card-sub">السعرات والمغذيات الكبرى المقدّرة</div></div><span class="mini-tag">يوميًا</span></div>
             <div id="nutritionOutput" aria-live="polite"><div class="empty"><div class="empty-icon">⌁</div>أدخل البيانات لعرض السعرات والمغذيات المطلوبة.</div></div>
           </section>
+          <section class="card steps-card">
+            <div class="card-head"><div><div class="card-title">عداد الخطوات اليومي</div><div class="card-sub">عدّ تقريبي باستخدام حساس حركة الهاتف</div></div><span class="mini-tag" id="stepDateLabel">اليوم</span></div>
+            <div class="steps-counter-grid">
+              <div class="steps-metric"><span>خطوات اليوم</span><strong id="stepCount">0</strong><small>خطوة</small></div>
+              <div class="steps-metric"><span>السعرات المحروقة تقديريًا</span><strong id="stepCalories">—</strong><small>سعرة حرارية</small></div>
+            </div>
+            <div class="steps-actions"><button class="primary" id="toggleStepCounter" type="button">ابدأ عد الخطوات</button><button class="secondary" id="resetSteps" type="button">تصفير عداد اليوم</button></div>
+            <p class="hint" id="stepCounterStatus">أدخل وزنك في الحاسبة لحساب السعرات. يعمل العداد أثناء بقاء الصفحة مفتوحة؛ يتوقف عند إغلاقها أو انتقالها للخلفية. يُحفظ عدد الخطوات على هذا الجهاز.</p>
+          </section>
         </div>
       </section>
       <section class="settings-view" id="settingsView">
@@ -206,8 +217,8 @@
   <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle"><div class="modal"><div class="modal-check">＋</div><h2 id="installTitle">إضافة ULTIMATE GYM إلى هاتفك</h2><ol class="install-steps"><li><b>Android:</b> افتح القائمة ⋮ في Chrome واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li><li><b>iPhone:</b> افتح الرابط في Safari، اضغط «مشاركة»، ثم «إضافة إلى الشاشة الرئيسية».</li></ol><p class="install-note">يحتاج تثبيت التطبيق إلى فتحه من رابط آمن HTTPS. بعد أول تحميل، يمكنك استخدامه دون اتصال بالإنترنت.</p><button class="primary" id="closeInstallModal" type="button">حسنًا</button></div></div>
   <div id="pdfSheet" aria-hidden="true"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./supabase/config.js?v=14"></script>
-  <script src="./app-secure.js?v=14"></script>
+  <script src="./supabase/config.js?v=15"></script>
+  <script src="./app-secure.js?v=15"></script>
 </body>
 </html>
 
