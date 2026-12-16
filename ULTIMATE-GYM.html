@@ -24,8 +24,11 @@
     .plan-actions{display:flex;gap:9px}.plan-actions .primary{flex:1}.plan-actions .secondary{flex:1}
     .install-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #465038;border-radius:8px;background:#20251a;color:var(--lime);padding:8px 10px;font-size:10px;white-space:nowrap}.install-btn:hover{background:#2a3021}.install-btn[hidden]{display:none!important}.install-steps{text-align:right;color:#d3d7cb;font-size:10px;line-height:2.1;margin:14px 0}.install-steps li{margin-bottom:5px}.install-note{color:var(--muted);font-size:9px;line-height:1.8;margin-bottom:16px}
     .nutrition-view{display:none}.nutrition-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:17px;align-items:start}.nutrition-result-card{min-height:320px}#nutritionOutput{padding:18px}.calorie-target{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:18px;border:1px solid #4b5d35;border-radius:11px;background:linear-gradient(135deg,#28351d,#1c2118)}.calorie-target span{display:block;color:#c3c9b9;font-size:10px}.calorie-target strong{display:block;color:var(--lime);font-family:'Barlow Condensed',sans-serif;font-size:42px;line-height:1.1;direction:ltr;text-align:right}.calorie-target small{color:#b5bcaa;font-size:10px}.energy-details{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 17px}.energy-detail{padding:11px;background:#141610;border:1px solid #30342b;border-radius:8px}.energy-detail span{display:block;color:var(--muted);font-size:9px;margin-bottom:5px}.energy-detail strong{font-size:13px}.macro-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.macro-card{min-width:0;padding:12px 9px;border:1px solid #30342b;border-radius:9px;background:#1c1f19;text-align:center}.macro-card span{display:block;color:var(--muted);font-size:9px}.macro-card strong{display:block;margin:7px 0 2px;font-family:'Barlow Condensed',sans-serif;font-size:26px;line-height:1;color:#f4f5ef}.macro-card small{font-size:9px;color:#b4b9aa}.macro-card em{display:block;margin-top:7px;color:var(--lime);font-style:normal;font-size:9px}.nutrition-note{font-size:9px;line-height:1.8;color:#8e9485;margin:13px 1px 0}.nutrition-error{padding:13px;border:1px solid #7a4840;background:#2b1c19;color:#ffc0b7;border-radius:8px;font-size:10px;line-height:1.8}
+    .membership-pending-notice{margin:-5px 0 18px;padding:13px 16px;border:1px solid #49563a;border-radius:9px;background:#20251a;color:#dce5ca;font-size:10px;line-height:1.9}.membership-pending-notice strong{color:var(--lime)}
     @media(max-width:1050px){.nutrition-grid{grid-template-columns:1fr}}
+    .app.calculator-only .nav{grid-template-columns:1fr}
     @media(max-width:700px){.nav{grid-template-columns:repeat(4,1fr)}.nutrition-grid{gap:13px}.macro-grid{gap:6px}.macro-card{padding:11px 5px}}
+    @media(max-width:700px){.app.calculator-only .nav{grid-template-columns:1fr}}
     [hidden]{display:none!important}.auth-screen{position:relative;z-index:10;min-height:100vh;display:grid;place-items:center;padding:24px;background:#11130fc9;backdrop-filter:blur(3px)}.auth-card{width:min(430px,100%);padding:28px;background:#191c17;border:1px solid #393f2f;border-radius:16px;box-shadow:var(--shadow);text-align:center}.auth-logo{width:94px;height:94px;object-fit:contain;margin-bottom:8px}.auth-card h1{direction:ltr;font-family:'Barlow Condensed',sans-serif;font-size:32px;letter-spacing:1px;margin:0;color:var(--lime)}.auth-card>p{margin:6px 0 22px;color:var(--muted);font-size:10px;line-height:1.9}.auth-card form{text-align:right}.auth-card .primary{width:100%;margin-top:6px}.auth-switch{border:0;background:none;color:var(--lime);font-size:10px;margin-top:15px}.auth-message{min-height:22px;color:#ffd28b;font-size:10px;line-height:1.8;margin:12px 0 0!important}.auth-error{color:#ffaaa3!important}.signout-btn{border:1px solid #393d33;background:#24271f;color:#c9cdbf;border-radius:8px;padding:8px 10px;font-size:9px}.admin-only[hidden]{display:none!important}
     .legacy-notice{margin:-11px 0 20px;border-color:#49563a;background:linear-gradient(120deg,#20251a,#191c17)}.legacy-notice .card-head{border:0}.legacy-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.8fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #30342b;text-align:right}.legacy-row:last-child{border-bottom:0}.legacy-row small{display:block;color:var(--muted);margin-top:4px}.legacy-rows{max-height:45vh;overflow:auto;margin:12px 0}.legacy-rows input{width:100%;background:#12140f;border:1px solid #373b32;border-radius:8px;padding:10px;color:var(--text);direction:ltr;text-align:left}.legacy-actions{display:flex;gap:8px}.legacy-actions>*{flex:1}
     #pdfSheet{display:none}
@@ -130,6 +133,7 @@
       </section>
       <section class="nutrition-view" id="nutritionView">
         <div class="hero"><div><h1>حاسبة الاحتياج اليومي</h1><p>تقدير السعرات وتوزيع البروتين والكاربوهيدرات والدهون.</p></div></div>
+        <div class="membership-pending-notice" id="membershipPendingNotice" hidden><strong>حساب مجاني:</strong> يمكنك استخدام حاسبة السعرات الآن. لعرض اشتراكك والكورس التدريبي، اطلب من إدارة النادي ربط اشتراك ببريدك الإلكتروني.</div>
         <div class="nutrition-grid">
           <section class="card">
             <div class="card-head"><div><div class="card-title">بيانات الحساب</div><div class="card-sub">املأ البيانات واختر نشاطك وهدفك</div></div><span class="mini-tag">تقدير يومي</span></div>
@@ -178,7 +182,7 @@
     <aside class="sidebar">
       <div class="brand"><div class="brand-mark">U</div><div class="brand-name">ULTIMATE<span>FITNESS CLUB</span></div></div>
       <div class="nav-label">القائمة الرئيسية</div>
-      <nav class="nav"><button class="active" data-view="dashboard"><span class="nav-icon">⌂</span>الرئيسية</button><button data-view="archive"><span class="nav-icon">▤</span>اشتراكي</button><button class="admin-only" data-view="new"><span class="nav-icon">＋</span>اشتراك جديد</button><button class="owner-only" data-view="admins" hidden><span class="nav-icon">♙</span>إدارة الأدمن</button><button data-view="nutrition"><span class="nav-icon">◉</span>حاسبة السعرات</button></nav>
+      <nav class="nav"><button class="active subscription-only" data-view="dashboard"><span class="nav-icon">⌂</span>الرئيسية</button><button class="subscription-only" data-view="archive"><span class="nav-icon">▤</span>اشتراكي</button><button class="admin-only" data-view="new"><span class="nav-icon">＋</span>اشتراك جديد</button><button class="owner-only" data-view="admins" hidden><span class="nav-icon">♙</span>إدارة الأدمن</button><button data-view="nutrition"><span class="nav-icon">◉</span>حاسبة السعرات</button></nav>
       <div class="side-note"><span class="dot"></span><strong>استمر، أنت أقوى</strong><p>كل خطوة صغيرة تصنع فرقًا كبيرًا. خلّينا نحقق أهدافنا اليوم.</p></div>
       <div class="side-foot">© ULTIMATE GYM · FITNESS CLUB</div>
     </aside>
@@ -190,8 +194,8 @@
   <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle"><div class="modal"><div class="modal-check">＋</div><h2 id="installTitle">إضافة ULTIMATE GYM إلى هاتفك</h2><ol class="install-steps"><li><b>Android:</b> افتح القائمة ⋮ في Chrome واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li><li><b>iPhone:</b> افتح الرابط في Safari، اضغط «مشاركة»، ثم «إضافة إلى الشاشة الرئيسية».</li></ol><p class="install-note">يحتاج تثبيت التطبيق إلى فتحه من رابط آمن HTTPS. بعد أول تحميل، يمكنك استخدامه دون اتصال بالإنترنت.</p><button class="primary" id="closeInstallModal" type="button">حسنًا</button></div></div>
   <div id="pdfSheet" aria-hidden="true"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./supabase/config.js?v=11"></script>
-  <script src="./app-secure.js?v=11"></script>
+  <script src="./supabase/config.js?v=12"></script>
+  <script src="./app-secure.js?v=12"></script>
 </body>
 </html>
 
