@@ -74,6 +74,7 @@
   const databaseMessage = error => {
     const message = String(error && error.message || '');
     if (message.includes('duplicate key') && message.includes('contact_email')) return 'تعذر حفظ الاشتراك. راجع البريد الإلكتروني.';
+    if (message.includes('لا يوجد اشتراك مرتبط بهذا البريد')) return 'حسابك مسجّل، لكن لم يُضف اشتراك لهذا البريد بعد. اطلب من الأدمن حفظ الاشتراك بالبريد نفسه، ثم سجّل الدخول مجددًا.';
     if (message.includes('Failed to fetch')) return 'تعذّر الاتصال بقاعدة البيانات. تحقق من الإنترنت.';
     return message || 'حدث خطأ غير متوقع. حاول مرة أخرى.';
   };
