@@ -1,4 +1,155 @@
 (() => {
+  const translations = {
+    'ULTIMATE GYM | إدارة الاشتراكات':'ULTIMATE GYM | Memberships',
+    'شعار ULTIMATE GYM':'ULTIMATE GYM logo',
+    'سجّل الدخول لعرض بيانات النادي أو اشتراكك التدريبي.':'Sign in to view club information or your training plan.',
+    'البريد الإلكتروني':'Email address','كلمة المرور':'Password','تسجيل الدخول':'Sign in',
+    'لدي رمز تأكيد البريد':'I have an email verification code','أنشئ كلمة مرور (8 أحرف على الأقل)':'Create a password (at least 8 characters)',
+    'إنشاء حساب':'Create account','رمز التأكيد المكوّن من 6 أرقام':'6-digit verification code','تأكيد الرمز':'Verify code',
+    'إعادة إرسال رسالة التأكيد':'Resend verification email','أول مرة؟ أنشئ حسابًا':'New here? Create an account',
+    'لديك حساب؟ سجّل الدخول':'Already have an account? Sign in','إنشاء حساب جديد':'Create a new account','تأكيد البريد الإلكتروني':'Verify your email',
+    'العودة إلى تسجيل الدخول':'Back to sign in','أدخل الرمز المرسل إلى بريدك الإلكتروني.':'Enter the code sent to your email.',
+    'مركز إدارة النادي':'Club management center','مساحة المشترك':'Member area','مدير النادي':'Club administrator','إدارة النادي':'Club management',
+    'حساب مشترك':'Member account','حساب مجاني':'Free account','تسجيل الخروج':'Sign out','＋ تثبيت التطبيق':'＋ Install app',
+    'تابع نشاط النادي وأحدث اشتراكات المشتركين.':'Track club activity and recent member subscriptions.',
+    'إجمالي الاشتراكات':'Total subscriptions','اشتراكات هذا الشهر':'Subscriptions this month','متوسط الوزن المسجّل':'Average recorded weight',
+    'كغم':'kg','اشتراكات محفوظة في هذا المتصفح':'Subscriptions saved in this browser',
+    'اشتراك قديم يحتاج ربطه ببريد صاحبه لنقله إلى قاعدة النادي.':'An old subscription needs its owner’s email to move it to the club database.',
+    'نقل الأرشيف السابق':'Import old archive','أحدث الاشتراكات':'Recent subscriptions','آخر الاشتراكات المحفوظة':'Latest saved subscriptions',
+    'عرض الأرشيف ←':'View archive ←','فتح الأرشيف':'Open archive','اشتراكاتي':'My subscriptions','اشتراك محفوظ':'subscription saved','اشتراك محفوظة':'subscriptions saved',
+    'اشتراكاتك وخططك التدريبية فقط':'Only your subscriptions and training plans','كل اشتراكات النادي التي تديرها.':'All club subscriptions you manage.','لا تظهر هنا إلا اشتراكات حسابك.':'Only subscriptions linked to your account appear here.',
+    'اشتراك جديد':'New subscription','أدخل بيانات المشترك والكورس التدريبي لإضافته إلى الأرشيف.':'Enter member details and a training plan to add a subscription to the archive.',
+    'بيانات المشترك':'Member information','تُحفظ البيانات مباشرةً في أرشيف النادي':'Details are saved directly to the club archive','تسجيل مشترك':'Register member',
+    'بريد تسجيل دخول المشترك':'Member sign-in email','اسم المشترك':'Member name','اسم المدرب':'Trainer name','مثال: أحمد محمد':'Example: Alex Smith','مثال: محمد علي':'Example: Sam Lee',
+    'الوزن':'Weight','وزن':'Weight','تاريخ بدء الكورس':'Program start date','نوع الكورس':'Program type','كمال أجسام':'Bodybuilding','رشاقة':'Fitness',
+    'عدد أيام الكورس':'Number of training days','يوم واحد':'1 day','يومان':'2 days','3 أيام':'3 days','4 أيام':'4 days','5 أيام':'5 days','6 أيام':'6 days','7 أيام':'7 days',
+    'حفظ الاشتراك في الأرشيف':'Save subscription to archive','مسح الحقول':'Clear fields',
+    'أدخل بريد المشترك بدقة؛ سيستخدم البريد نفسه لإنشاء حسابه وعرض بياناته فقط.':'Enter the member’s email carefully. They will use it to create an account and view their own details.',
+    'أرشيف الاشتراكات':'Subscription archive','كل الاشتراكات المحفوظة في ULTIMATE GYM.':'All subscriptions saved in ULTIMATE GYM.',
+    'ابحث عن مشترك...':'Search members...','المشترك':'Member','تاريخ البدء':'Start date','الكورس':'Program','حذف':'Delete','مزامن عبر حساب ULTIMATE GYM':'Synced through ULTIMATE GYM',
+    'حاسبة الاحتياج اليومي':'Daily needs calculator','تقدير السعرات وتوزيع البروتين والكاربوهيدرات والدهون.':'Estimate calories and your protein, carbohydrate, and fat targets.',
+    'حساب مجاني:':'Free account:','يمكنك استخدام حاسبة السعرات الآن. لعرض اشتراكك والكورس التدريبي، اطلب من إدارة النادي ربط اشتراك ببريدك الإلكتروني.':'You can use the calorie calculator now. To view a subscription and training plan, ask the club to link one to your email.',
+    'بيانات الحساب':'Your details','املأ البيانات واختر نشاطك وهدفك':'Enter your details, activity level, and goal','تقدير يومي':'Daily estimate','الطول':'Height','سم':'cm',
+    'العمر (19–78 سنة)':'Age (19–78 years)','سنة':'years','الجنس لحساب المعادلة':'Sex for the calculation','ذكر':'Male','أنثى':'Female',
+    'مستوى النشاط الأسبوعي':'Weekly activity level','قليل الحركة — تمارين نادرة':'Sedentary — little exercise','نشاط خفيف — 1 إلى 3 أيام':'Light activity — 1 to 3 days',
+    'نشاط متوسط — 3 إلى 5 أيام':'Moderate activity — 3 to 5 days','نشاط عالٍ — 6 إلى 7 أيام':'High activity — 6 to 7 days','نشاط شديد جدًا — تدريب أو عمل بدني مكثف':'Very high — intense training or physical work',
+    'الهدف':'Goal','المحافظة على الوزن':'Maintain weight','خسارة وزن — خفض تقديري 15%':'Lose weight — estimated 15% reduction','زيادة الكتلة — زيادة تقديرية 10%':'Build mass — estimated 10% increase',
+    'البروتين لكل كغم':'Protein per kg','1.4 غ/كغم':'1.4 g/kg','1.6 غ/كغم':'1.6 g/kg','1.8 غ/كغم':'1.8 g/kg','2.0 غ/كغم':'2.0 g/kg',
+    'نسبة الدهون من السعرات':'Fat as a percentage of calories','احسب احتياجي اليومي':'Calculate my daily needs','مسح':'Reset',
+    'المعادلة تقديرية للبالغين، ولا تُغني عن استشارة مختص تغذية.':'This estimate is for adults and does not replace advice from a nutrition professional.',
+    'النتيجة اليومية':'Daily result','السعرات والمغذيات الكبرى المقدّرة':'Estimated calories and macronutrients','يوميًا':'Daily',
+    'أدخل البيانات لعرض السعرات والمغذيات المطلوبة.':'Enter your details to see estimated calorie and nutrient targets.',
+    'الإعدادات':'Settings','خصص لغة عرض ULTIMATE GYM وإدارة صلاحيات الأدمن.':'Choose the ULTIMATE GYM display language and manage administrator access.',
+    'اللغة':'Language','اختر لغة واجهة التطبيق':'Choose the app language','العربية / English':'Arabic / English','لغة التطبيق':'App language',
+    'سيُحفظ اختيارك على هذا الجهاز ويُطبّق على واجهة التطبيق.':'Your choice is saved on this device and applied to the app interface.',
+    'إدارة الأدمن':'Administrator management','امنح حسابات موثوقة صلاحيات إدارة النادي.':'Grant trusted accounts permission to manage the club.',
+    'الحساب الأساسي فقط':'Primary account only','إضافة أدمن':'Add administrator','يجب أن يكون الحساب مسجّلًا ومؤكد البريد الإلكتروني.':'The account must be registered and have a verified email.',
+    'بريد الحساب':'Account email','منح صلاحيات الأدمن':'Grant administrator access',
+    'سيتمكن الأدمن من إدارة الاشتراكات وبيانات النادي. إدارة قائمة الأدمن تبقى للحساب الأساسي فقط.':'Administrators can manage subscriptions and club information. Only the primary account can manage the administrator list.',
+    'حسابات الأدمن الحالية':'Current administrators','يمكن سحب الصلاحية من أي أدمن آخر.':'You can revoke access from any other administrator.','ستظهر الحسابات هنا.':'Accounts will appear here.',
+    'القائمة الرئيسية':'Main menu','الرئيسية':'Home','اشتراكي':'My subscription','حاسبة السعرات':'Calorie calculator',
+    'استمر، أنت أقوى':'Keep going, get stronger','كل خطوة صغيرة تصنع فرقًا كبيرًا. خلّينا نحقق أهدافنا اليوم.':'Every small step makes a difference. Let’s reach our goals today.',
+    'تم الحفظ في الأرشيف':'Saved to archive','تم حفظ الاشتراك':'Subscription saved','أُضيف المشترك بنجاح إلى أرشيف ULTIMATE GYM.':'The member was added to the ULTIMATE GYM archive.',
+    'تمام':'Done','نقل الاشتراكات السابقة':'Import previous subscriptions','أدخل بريد تسجيل الدخول لكل مشترك. ستبقى النسخة المحلية محفوظة بعد النقل.':'Enter each member’s sign-in email. The local copy will remain after import.',
+    'لاحقًا':'Later','نقل إلى قاعدة النادي':'Import to club database','تفاصيل الكورس':'Program details','طباعة / حفظ PDF':'Print / Save PDF','إغلاق':'Close',
+    'إضافة ULTIMATE GYM إلى هاتفك':'Add ULTIMATE GYM to your phone','افتح القائمة ⋮ في Chrome واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».':'Open the Chrome menu ⋮ and choose “Install app” or “Add to Home screen”.',
+    'افتح الرابط في Safari، اضغط «مشاركة»، ثم «إضافة إلى الشاشة الرئيسية».':'Open the link in Safari, tap “Share”, then “Add to Home Screen”.',
+    'يحتاج تثبيت التطبيق إلى فتحه من رابط آمن HTTPS. بعد أول تحميل، يمكنك استخدامه دون اتصال بالإنترنت.':'Install the app from a secure HTTPS link. After the first load, you can use it offline.',
+    'حسنًا':'OK','العضلات المستهدفة':'Target muscles','الكورس التدريبي':'Training program','الخطة التدريبية':'Training plan','اسم المدرب:':'Trainer:','نوع الكورس:':'Program type:',
+    'تاريخ بدء الكورس:':'Program start date:','تاريخ البدء:':'Start date:','عدد الأيام:':'Number of days:','الوزن:':'Weight:','اسم المشترك:':'Member name:',
+    'بريد الدخول':'Sign-in email','تقدير عام للبالغين: السعرات من الوزن والطول والعمر ومستوى النشاط، والبروتين حسب ':'Adult estimate: calories are based on weight, height, age, and activity. Protein is set to ',
+    ' غ/كغم، والدهون ':' g/kg, and fat at ','% من السعرات':'% of calories.','سعرة حرارية / يوم':'calories / day','سعرة':'calories','غرام / يوم':'g / day',
+    'السعرات اليومية لهدف: ':'Daily calories for goal: ','سعرات المحافظة التقديرية':'Estimated maintenance calories','الأيض أثناء الراحة':'Resting metabolism',
+    'البروتين':'Protein','الكاربوهيدرات':'Carbohydrates','الدهون':'Fat','من السعرات':'of calories','خسارة وزن':'Weight loss','زيادة الكتلة':'Muscle gain',
+    'السعرات المختارة لا تكفي لنسبة البروتين والدهون المحددة. جرّب خفض أحدهما أو تغيير الهدف.':'The selected calories are too low for these protein and fat targets. Lower one of them or change your goal.',
+    'تعذر حفظ الاشتراك. راجع البريد الإلكتروني.':'Could not save the subscription. Check the email address.',
+    'حسابك مسجّل، لكن لم يُضف اشتراك لهذا البريد بعد. اطلب من الأدمن حفظ الاشتراك بالبريد نفسه، ثم سجّل الدخول مجددًا.':'Your account is registered, but no subscription is linked to this email yet. Ask an administrator to add one, then sign in again.',
+    'تعذّر الاتصال بقاعدة البيانات. تحقق من الإنترنت.':'Could not connect to the database. Check your internet connection.',
+    'حدث خطأ غير متوقع. حاول مرة أخرى.':'An unexpected error occurred. Please try again.','وصل هذا البريد إلى حد 8 طلبات إرسال خلال الساعة الأخيرة. حاول لاحقًا.':'This email reached the limit of 8 send requests in the last hour. Try again later.',
+    'تعذّر تحميل خدمة الدخول. تحقق من اتصال الإنترنت وإعدادات Supabase.':'Could not load sign-in. Check your internet connection and Supabase settings.',
+    'جارٍ تحميل الحسابات…':'Loading accounts…','تعذّر تحميل قائمة الأدمن.':'Could not load the administrator list.','الحساب الأساسي':'Primary account','أدمن':'Administrator','المالك':'Owner',
+    'سحب صلاحية الأدمن':'Revoke administrator access','لا توجد حسابات أدمن.':'No administrator accounts.','تعذر قراءة صلاحية الحساب. تأكد من تشغيل إعداد قاعدة البيانات ثم حاول تسجيل الدخول.':'Could not read account permissions. Confirm the database setup is complete and try signing in again.',
+    'هذا الحساب لا يملك صلاحية استخدام التطبيق.':'This account does not have permission to use the app.','جارٍ تحميل الحساب…':'Loading account…','جارٍ تسجيل الدخول…':'Signing in…',
+    'تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور وتأكيد البريد الإلكتروني.':'Could not sign in. Check your email, password, and email verification.',
+    'جارٍ التحقق من حد الإرسال…':'Checking the email send limit…','جارٍ إنشاء الحساب…':'Creating account…','جارٍ تأكيد الرمز…':'Verifying code…',
+    'لم يُقبل الرمز. تأكد من إدخاله كما وصل، أو أعد إرسال رسالة تأكيد جديدة.':'The code was not accepted. Check it and try again, or resend the verification email.',
+    'أدخل بريدك الإلكتروني أولاً.':'Enter your email address first.','أُعيد إرسال رسالة التأكيد إلى بريدك.':'A new verification email was sent.',
+    'أدخل الرمز المرسل إلى بريدك، أو افتح رابط التأكيد في الرسالة.':'Enter the code sent to your email or open the verification link in the message.',
+    'تم تسجيل الخروج.':'You have signed out.','تعذر استعادة الجلسة. سجّل الدخول من جديد.':'Could not restore your session. Please sign in again.',
+    'تم حفظ الاشتراك في قاعدة النادي':'Subscription saved to the club database','تم حذف الاشتراك':'Subscription deleted','تم نقل الاشتراكات القديمة إلى قاعدة النادي':'Old subscriptions imported to the club database',
+    'إضافة الاشتراك متاحة للأدمن فقط.':'Only administrators can add subscriptions.','تم تثبيت ULTIMATE GYM على هاتفك':'ULTIMATE GYM was installed on your phone',
+    'الأرشيف فارغ حاليًا.':'The archive is currently empty.','لا توجد اشتراكات مرتبطة بهذا الحساب.':'No subscriptions are linked to this account.',
+    'لا توجد نتائج مطابقة للبحث.':'No matching search results.','عرض تفاصيل الخطة':'View plan details','عرض خطتي':'View my plan',
+    'تعذر قراءة صلاحية الحساب. تأكد من تشغيل إعداد قاعدة البيانات ثم حاول تسجيل الدخول.':'Could not read account permissions. Confirm the database setup is complete and try signing in again.',
+    'أدخل بريدًا صحيحًا لكل اشتراك تريد نقله.':'Enter a valid email for each subscription you want to import.',
+    'توقف النقل عند':'Import stopped at','جارٍ نقل الاشتراكات…':'Importing subscriptions…','تم منح صلاحية الأدمن للحساب. سيحصل على صلاحيات النادي عند تسجيل الدخول مجددًا.':'Administrator access granted. The account will receive club permissions on its next sign-in.',
+    'تم سحب صلاحية الأدمن.':'Administrator access revoked.','هذا هو الحساب الأساسي وهو أدمن بالفعل.':'This is the primary account and is already an administrator.',
+    'سحب صلاحية الأدمن من ':'Revoke administrator access from ','؟ سيعود الحساب إلى صلاحية المشترك.':'? The account will return to member access.',
+    'اشتراك':'subscription','أيام':'days','كورس':'program','خطة ':'Plan ','المدرب':'Trainer','البريد:':'Email:','حذف من الأرشيف':'Delete from archive',
+    'الأرشيف':'archive',
+    'هل تريد حذف هذا الاشتراك نهائيًا؟':'Delete this subscription permanently?','إضافة الاشتراك متاحة للأدمن فقط.':'Only administrators can add subscriptions.',
+    'اكتب التمارين والمجموعات والتكرارات':'Enter exercises, sets, and repetitions','مثال: صدر وعضلة ثلاثية':'Example: chest and triceps',
+    ' راجع مختصًا لتخصيص الخطة حسب حالتك.':' Consult a professional to tailor the plan to your needs.',
+    'الأول':'First','الثاني':'Second','الثالث':'Third','الرابع':'Fourth','الخامس':'Fifth','السادس':'Sixth','السابع':'Seventh',
+    'اليوم الأول':'Day 1','اليوم الثاني':'Day 2','اليوم الثالث':'Day 3','اليوم الرابع':'Day 4','اليوم الخامس':'Day 5','اليوم السادس':'Day 6','اليوم السابع':'Day 7',
+    'العضلات المستهدفة · اليوم الأول':'Target muscles · Day 1','العضلات المستهدفة · اليوم الثاني':'Target muscles · Day 2','العضلات المستهدفة · اليوم الثالث':'Target muscles · Day 3',
+    'العضلات المستهدفة · اليوم الرابع':'Target muscles · Day 4','العضلات المستهدفة · اليوم الخامس':'Target muscles · Day 5','العضلات المستهدفة · اليوم السادس':'Target muscles · Day 6','العضلات المستهدفة · اليوم السابع':'Target muscles · Day 7',
+    'خطة الكورس التدريبي':'Training plan','لا توجد نتائج مطابقة للبحث.':'No matching search results.','الحساب الأساسي فقط':'Primary account only',
+    'العضلات المستهدفة:':'Target muscles:','الخطة التدريبية:':'Training plan:','المدرب:':'Trainer:','بدء الكورس:':'Program starts:','اليوم ':'Day ',
+    'أدخل بريد المشترك بدقة؛ سيستخدم البريد نفسه لإنشاء حسابه وعرض بياناته فقط.':'Enter the member’s email carefully. They will use it to create an account and view their own information.',
+    'اللغة العربية':'Arabic','العربية':'Arabic','اللغة الإنجليزية':'English','English':'English'
+  };
+  let currentLanguage = 'ar';
+  try { currentLanguage = localStorage.getItem('ultimate-gym-language-v1') === 'en' ? 'en' : 'ar'; } catch (_) {}
+  const forwardTranslations = new Map(Object.entries(translations));
+  const forwardReplacements = [...forwardTranslations.entries()].filter(([source]) => source.length > 3).sort((a, b) => b[0].length - a[0].length);
+  const originalText = new WeakMap();
+  const originalAttributes = new WeakMap();
+  function localize(value) {
+    let result = String(value == null ? '' : value);
+    if (currentLanguage === 'ar') return result;
+    if (forwardTranslations.has(result)) return forwardTranslations.get(result);
+    for (const [source, target] of forwardReplacements) result = result.split(source).join(target);
+    return result;
+  }
+  function applyLanguage(root) {
+    const target = root || document.body;
+    if (!target) return;
+    document.documentElement.lang = currentLanguage;
+    document.documentElement.dir = currentLanguage === 'ar' ? 'rtl' : 'ltr';
+    document.title = localize('ULTIMATE GYM | إدارة الاشتراكات');
+    const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!originalText.has(node)) originalText.set(node, node.nodeValue);
+      const original = originalText.get(node);
+      const trimmed = original.trim();
+      if (!trimmed) continue;
+      const leading = original.slice(0, original.indexOf(trimmed));
+      const trailing = original.slice(original.indexOf(trimmed) + trimmed.length);
+      const translated = currentLanguage === 'en' ? localize(trimmed) : trimmed;
+      const result = leading + translated + trailing;
+      if (node.nodeValue !== result) node.nodeValue = result;
+    }
+    const elements = target.nodeType === Node.ELEMENT_NODE ? [target, ...target.querySelectorAll('*')] : [...document.querySelectorAll('body *')];
+    elements.forEach(element => ['placeholder','aria-label','title','alt'].forEach(attribute => {
+      if (element.hasAttribute(attribute)) {
+        let saved = originalAttributes.get(element);
+        if (!saved) { saved = new Map(); originalAttributes.set(element, saved); }
+        if (!saved.has(attribute)) saved.set(attribute, element.getAttribute(attribute));
+        const value = saved.get(attribute);
+        const translated = currentLanguage === 'en' ? localize(value) : value;
+        if (element.getAttribute(attribute) !== translated) element.setAttribute(attribute, translated);
+      }
+    }));
+    const languageSelect = document.querySelector('#languageSelect');
+    if (languageSelect && languageSelect.value !== currentLanguage) languageSelect.value = currentLanguage;
+    const today = document.querySelector('#todayLabel');
+    if (today && today.dataset.language !== currentLanguage) {
+      today.innerHTML = '<b>' + new Intl.DateTimeFormat(currentLanguage === 'ar' ? 'ar-IQ' : 'en-US', { weekday:'long', day:'numeric', month:'long', year:'numeric' }).format(new Date()) + '</b>';
+      today.dataset.language = currentLanguage;
+    }
+  }
   const $ = selector => document.querySelector(selector);
   const setText = (selector, value) => {
     const element = $(selector);
@@ -16,6 +167,12 @@
   let currentRole = null;
   let isOwner = false;
   let hasMembership = false;
+  applyLanguage();
+  const languageObserver = new MutationObserver(records => {
+    const changed = records.some(record => record.type === 'childList' || record.type === 'characterData');
+    if (changed) applyLanguage();
+  });
+  languageObserver.observe(document.body, { childList:true, characterData:true, subtree:true });
   const LEGACY_KEY = 'ultimate-gym-subscriptions-v1';
   const LEGACY_IMPORTED_KEY = 'ultimate-gym-subscriptions-v1-imported';
 
@@ -32,12 +189,14 @@
   const dayNames = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع'];
   $('#startDate').value = todayISO;
   $('#startDate').max = '2100-12-31';
-  $('#todayLabel').innerHTML = '<b>' + new Intl.DateTimeFormat('ar-IQ', { weekday:'long', day:'numeric', month:'long', year:'numeric' }).format(now) + '</b>';
+  $('#todayLabel').innerHTML = '<b>' + new Intl.DateTimeFormat(currentLanguage === 'ar' ? 'ar-IQ' : 'en-US', { weekday:'long', day:'numeric', month:'long', year:'numeric' }).format(now) + '</b>';
+  $('#todayLabel').dataset.language = currentLanguage;
 
   const fmtDate = value => {
     if (!value) return '—';
     const parts = String(value).slice(0, 10).split('-');
-    return parts[2] && parts[1] && parts[0] ? parts[2] + '/' + parts[1] + '/' + parts[0] : '—';
+    if (!parts[2] || !parts[1] || !parts[0]) return '—';
+    return currentLanguage === 'ar' ? parts[2] + '/' + parts[1] + '/' + parts[0] : parts[1] + '/' + parts[2] + '/' + parts[0];
   };
   const escapeHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
@@ -388,6 +547,7 @@
       '</p></section></article>'
     ).join('');
     $('#pdfSheet').innerHTML = pages;
+    applyLanguage($('#pdfSheet'));
     await Promise.all([...$('#pdfSheet').querySelectorAll('img')].map(img => img.decode ? img.decode().catch(() => {}) : Promise.resolve()));
     const originalTitle = document.title;
     document.title = 'ULTIMATE GYM - ' + entry.name;
@@ -441,26 +601,38 @@
     setTimeout(() => $('#toast').classList.remove('show'), 2600);
   }
   function setView(view) {
-    if (currentRole !== 'admin' && !hasMembership && view !== 'nutrition') view = 'nutrition';
+    if (currentRole !== 'admin' && !hasMembership && view !== 'nutrition' && view !== 'settings') view = 'nutrition';
     if (view === 'new' && currentRole !== 'admin') view = 'dashboard';
-    if (view === 'admins' && !isOwner) view = 'dashboard';
+    if (view === 'admins') view = isOwner ? 'settings' : 'dashboard';
     const dashboard = view === 'dashboard';
     const archive = view === 'archive';
     const newSubscription = view === 'new';
     const nutrition = view === 'nutrition';
-    const adminManagement = view === 'admins';
+    const settings = view === 'settings';
     $('#dashboardView').style.display = dashboard ? '' : 'none';
     $('#archiveView').style.display = archive ? 'block' : 'none';
     $('#newSubscriptionView').style.display = newSubscription ? 'block' : 'none';
     $('#nutritionView').style.display = nutrition ? 'block' : 'none';
-    $('#adminManagementView').style.display = adminManagement ? 'block' : 'none';
+    $('#settingsView').style.display = settings ? 'block' : 'none';
     document.querySelectorAll('.nav button').forEach(button => button.classList.toggle('active', button.dataset.view === view));
     window.scrollTo({ top:0, behavior:'smooth' });
     if (newSubscription) setTimeout(() => $('#memberName').focus({ preventScroll:true }), 0);
     if (nutrition) setTimeout(() => $('#calcWeight').focus({ preventScroll:true }), 0);
-    if (adminManagement) { setAdminMessage('', false); loadAdminAccounts(); }
+    if (settings && isOwner) { setAdminMessage('', false); loadAdminAccounts(); }
+    applyLanguage();
   }
   document.querySelectorAll('.nav button').forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
+  $('#languageSelect').addEventListener('change', event => {
+    currentLanguage = event.currentTarget.value === 'en' ? 'en' : 'ar';
+    try { localStorage.setItem('ultimate-gym-language-v1', currentLanguage); } catch (_) {}
+    applyLanguage();
+    if (currentUser) {
+      render();
+      if (activePlanId && $('#planModal').classList.contains('show')) openPlan(activePlanId);
+      const nutritionForm = $('#nutritionForm');
+      if (nutritionForm.checkValidity() && $('#nutritionOutput .calorie-target')) nutritionForm.requestSubmit();
+    }
+  });
   $('#openArchive').addEventListener('click', () => setView('archive'));
   $('#openArchive2').addEventListener('click', () => setView('archive'));
   $('#backDashboard').addEventListener('click', () => setView('new'));
@@ -497,7 +669,7 @@
     const button = event.target.closest('[data-email]');
     if (!button || !isOwner) return;
     const email = button.dataset.email;
-    if (!window.confirm('سحب صلاحية الأدمن من ' + email + '؟ سيعود الحساب إلى صلاحية المشترك.')) return;
+    if (!window.confirm(localize('سحب صلاحية الأدمن من ' + email + '؟ سيعود الحساب إلى صلاحية المشترك.'))) return;
     button.disabled = true;
     setAdminMessage('جارٍ سحب صلاحية الأدمن…', false);
     try {
@@ -539,7 +711,7 @@
     }
     const carbsGrams = Math.round(remainingCalories / 4);
     const goalLabel = goal === 'loss' ? 'خسارة وزن' : goal === 'gain' ? 'زيادة الكتلة' : 'المحافظة على الوزن';
-    const fmt = value => new Intl.NumberFormat('ar-IQ').format(Math.round(value));
+    const fmt = value => new Intl.NumberFormat(currentLanguage === 'ar' ? 'ar-IQ' : 'en-US').format(Math.round(value));
     const proteinShare = Math.round(proteinGrams * 4 / calories * 100);
     const carbsShare = Math.round(carbsGrams * 4 / calories * 100);
     const fatGrams = Math.round(fatCalories / 9);
@@ -645,7 +817,7 @@
     if (planButton) { openPlan(planButton.dataset.plan); return; }
     const deleteButton = event.target.closest('[data-delete]');
     if (!deleteButton || currentRole !== 'admin') return;
-    if (!window.confirm('هل تريد حذف هذا الاشتراك نهائيًا؟')) return;
+    if (!window.confirm(localize('هل تريد حذف هذا الاشتراك نهائيًا؟'))) return;
     const result = await client.from('members').delete().eq('id', deleteButton.dataset.delete);
     if (result.error) { showToast(databaseMessage(result.error)); return; }
     members = members.filter(entry => entry.id !== deleteButton.dataset.delete);
