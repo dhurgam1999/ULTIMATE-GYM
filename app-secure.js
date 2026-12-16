@@ -40,7 +40,8 @@
     'النتيجة اليومية':'Daily result','السعرات والمغذيات الكبرى المقدّرة':'Estimated calories and macronutrients','يوميًا':'Daily',
     'أدخل البيانات لعرض السعرات والمغذيات المطلوبة.':'Enter your details to see estimated calorie and nutrient targets.',
     'عداد الخطوات اليومي':'Daily step counter','عدّ تقريبي باستخدام حساس حركة الهاتف':'Estimated count using your phone’s motion sensor',
-    'اليوم':'Today','خطوات اليوم':'Today’s steps','خطوة':'steps','السعرات المحروقة تقديريًا':'Estimated calories burned','سعرة حرارية':'calories',
+    'تابع تقدمك نحو هدفك اليومي':'Track your progress toward your daily goal','حساس الحركة':'Motion sensor','من 10,000':'of 10,000','الهدف اليومي':'Daily goal','نسبة تحقيق الهدف اليومي':'Daily goal completion',
+    'اليوم':'Today','خطوات اليوم':'Today’s steps','خطوة':'steps','السعرات المحروقة':'Calories burned','السعرات المحروقة تقديريًا':'Estimated calories burned','سعرة حرارية':'calories',
     'ابدأ عد الخطوات':'Start step counter','إيقاف العداد':'Pause counter','تصفير عداد اليوم':'Reset today’s count',
     'أدخل وزنك في الحاسبة لحساب السعرات. يعمل العداد أثناء بقاء الصفحة مفتوحة؛ يتوقف عند إغلاقها أو انتقالها للخلفية.':'Enter your weight in the calculator to estimate calories. The counter works while this page is open; it pauses when you close or background the app.',
     'يُحفظ عدد الخطوات على هذا الجهاز.':'Your step count is saved on this device.',
@@ -222,8 +223,16 @@
     const number = value => new Intl.NumberFormat(locale).format(Math.max(0, Math.round(value)));
     const weight = Number($('#calcWeight').value);
     const calories = Number.isFinite(weight) && weight >= 30 && weight <= 300 ? stepState.steps * weight * 0.0005 : null;
+    const progress = Math.min(100, stepState.steps / 10000 * 100);
     setText('#stepCount', number(stepState.steps));
     setText('#stepCalories', calories == null ? '—' : number(calories));
+    setText('#stepProgressText', number(progress) + '%');
+    const ring = $('#stepRing');
+    if (ring) ring.style.setProperty('--progress', progress + '%');
+    const progressBar = $('#stepProgressBar');
+    if (progressBar) progressBar.style.width = progress + '%';
+    const progressTrack = $('#stepProgressTrack');
+    if (progressTrack) progressTrack.setAttribute('aria-valuenow', String(Math.round(progress)));
     const formattedDate = new Intl.DateTimeFormat(locale, { day:'numeric', month:'short' }).format(new Date());
     setText('#stepDateLabel', 'اليوم: ' + formattedDate);
     setText('#stepCounterStatus', stepStatusMessage);
