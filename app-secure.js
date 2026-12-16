@@ -39,6 +39,22 @@
     'المعادلة تقديرية للبالغين، ولا تُغني عن استشارة مختص تغذية.':'This estimate is for adults and does not replace advice from a nutrition professional.',
     'النتيجة اليومية':'Daily result','السعرات والمغذيات الكبرى المقدّرة':'Estimated calories and macronutrients','يوميًا':'Daily',
     'أدخل البيانات لعرض السعرات والمغذيات المطلوبة.':'Enter your details to see estimated calorie and nutrient targets.',
+    'عداد الخطوات اليومي':'Daily step counter','عدّ تقريبي باستخدام حساس حركة الهاتف':'Estimated count using your phone’s motion sensor',
+    'اليوم':'Today','خطوات اليوم':'Today’s steps','خطوة':'steps','السعرات المحروقة تقديريًا':'Estimated calories burned','سعرة حرارية':'calories',
+    'ابدأ عد الخطوات':'Start step counter','إيقاف العداد':'Pause counter','تصفير عداد اليوم':'Reset today’s count',
+    'أدخل وزنك في الحاسبة لحساب السعرات. يعمل العداد أثناء بقاء الصفحة مفتوحة؛ يتوقف عند إغلاقها أو انتقالها للخلفية.':'Enter your weight in the calculator to estimate calories. The counter works while this page is open; it pauses when you close or background the app.',
+    'يُحفظ عدد الخطوات على هذا الجهاز.':'Your step count is saved on this device.',
+    'اضغط «ابدأ عد الخطوات» واسمح بالوصول إلى حركة الجهاز.':'Tap “Start step counter” and allow access to device motion.',
+    'يتطلب العداد اتصالًا آمنًا عبر HTTPS.':'The counter requires a secure HTTPS connection.',
+    'هذا المتصفح لا يدعم حساس حركة الجهاز.':'This browser does not support the device motion sensor.',
+    'لم يُسمح بالوصول إلى حساس الحركة. يمكنك تفعيل الإذن من إعدادات المتصفح.':'Motion sensor access was denied. You can enable it in your browser settings.',
+    'لم تصل بيانات من حساس الحركة. تأكد من استخدام هاتف يدعم الحساس وافتح التطبيق في المتصفح.':'No motion data was received. Use a phone with a motion sensor and open the app in a supported browser.',
+    'العداد يعمل. ضع الهاتف في جيبك وامشِ بشكل طبيعي.':'Counter is running. Put your phone in your pocket and walk normally.',
+    ' أدخل وزنك في الحاسبة لتقدير السعرات.':' Enter your weight in the calculator to estimate calories.',
+    'العداد متوقف. اضغط «ابدأ عد الخطوات» للمتابعة.':'Counter paused. Tap “Start step counter” to continue.',
+    'أُعيد العداد إلى الصفر لليوم الجديد.':'The counter reset for the new day.',
+    'تم تصفير عداد الخطوات لهذا اليوم.':'Today’s step count was reset.',
+    'أدخل الوزن في حاسبة السعرات لعرض تقدير السعرات المحروقة.':'Enter your weight in the calorie calculator to estimate calories burned.',
     'الإعدادات':'Settings','خصص لغة عرض ULTIMATE GYM وإدارة صلاحيات الأدمن.':'Choose the ULTIMATE GYM display language and manage administrator access.',
     'اللغة':'Language','اختر لغة واجهة التطبيق':'Choose the app language','العربية / English':'Arabic / English','لغة التطبيق':'App language',
     'سيُحفظ اختيارك على هذا الجهاز ويُطبّق على واجهة التطبيق.':'Your choice is saved on this device and applied to the app interface.',
@@ -187,6 +203,133 @@
   const pad = value => String(value).padStart(2, '0');
   const todayISO = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
   const dayNames = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع'];
+  const STEP_STORAGE_PREFIX = 'ultimate-gym-steps-v1:';
+  let stepState = { date:'', steps:0 };
+  let stepCounterRunning = false;
+  let stepStatusMessage = 'أدخل وزنك في الحاسبة لحساب السعرات. يعمل العداد أثناء بقاء الصفحة مفتوحة؛ يتوقف عند إغلاقها أو انتقالها للخلفية.';
+  let previousMotionMagnitude = 0;
+  let lastAcceptedStepAt = 0;
+  let motionEventSeen = false;
+  let motionTimeout = null;
+  const localDateKey = date => date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+  const stepStorageKey = () => STEP_STORAGE_PREFIX + (currentUser && currentUser.id || 'device');
+  function saveStepState() {
+    try { localStorage.setItem(stepStorageKey(), JSON.stringify(stepState)); } catch (_) {}
+  }
+  function updateStepCounterUI() {
+    if (!$('#stepCount')) return;
+    const locale = currentLanguage === 'ar' ? 'ar-IQ' : 'en-US';
+    const number = value => new Intl.NumberFormat(locale).format(Math.max(0, Math.round(value)));
+    const weight = Number($('#calcWeight').value);
+    const calories = Number.isFinite(weight) && weight >= 30 && weight <= 300 ? stepState.steps * weight * 0.0005 : null;
+    setText('#stepCount', number(stepState.steps));
+    setText('#stepCalories', calories == null ? '—' : number(calories));
+    const formattedDate = new Intl.DateTimeFormat(locale, { day:'numeric', month:'short' }).format(new Date());
+    setText('#stepDateLabel', 'اليوم: ' + formattedDate);
+    setText('#stepCounterStatus', stepStatusMessage);
+    const button = $('#toggleStepCounter');
+    if (button) button.textContent = stepCounterRunning ? 'إيقاف العداد' : 'ابدأ عد الخطوات';
+  }
+  function loadStepState() {
+    const today = localDateKey(new Date());
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(stepStorageKey()) || 'null'); } catch (_) {}
+    stepState = saved && saved.date === today && Number.isFinite(Number(saved.steps))
+      ? { date:today, steps:Math.max(0, Math.floor(Number(saved.steps))) }
+      : { date:today, steps:0 };
+    saveStepState();
+    updateStepCounterUI();
+  }
+  function ensureStepDay() {
+    const today = localDateKey(new Date());
+    if (stepState.date === today) return;
+    stepState = { date:today, steps:0 };
+    stepStatusMessage = 'أُعيد العداد إلى الصفر لليوم الجديد.';
+    saveStepState();
+    updateStepCounterUI();
+  }
+  function handleDeviceMotion(event) {
+    if (!stepCounterRunning) return;
+    ensureStepDay();
+    let magnitude = NaN;
+    const acceleration = event.acceleration;
+    if (acceleration && Number.isFinite(acceleration.x) && Number.isFinite(acceleration.y) && Number.isFinite(acceleration.z)) {
+      magnitude = Math.hypot(acceleration.x, acceleration.y, acceleration.z);
+    }
+    if (!Number.isFinite(magnitude) || magnitude < 0.1) {
+      const gravity = event.accelerationIncludingGravity;
+      if (gravity && Number.isFinite(gravity.x) && Number.isFinite(gravity.y) && Number.isFinite(gravity.z)) {
+        magnitude = Math.abs(Math.hypot(gravity.x, gravity.y, gravity.z) - 9.81);
+      }
+    }
+    if (!Number.isFinite(magnitude)) return;
+    motionEventSeen = true;
+    const crossedStepThreshold = magnitude >= 1.25 && previousMotionMagnitude < 1.25;
+    previousMotionMagnitude = magnitude;
+    const timestamp = Date.now();
+    if (!crossedStepThreshold || timestamp - lastAcceptedStepAt < 300) return;
+    lastAcceptedStepAt = timestamp;
+    stepState.steps += 1;
+    saveStepState();
+    updateStepCounterUI();
+  }
+  function stopStepCounter(message) {
+    if (stepCounterRunning) window.removeEventListener('devicemotion', handleDeviceMotion, false);
+    stepCounterRunning = false;
+    if (motionTimeout) { clearTimeout(motionTimeout); motionTimeout = null; }
+    if (message) stepStatusMessage = message;
+    updateStepCounterUI();
+  }
+  async function toggleStepCounter() {
+    if (stepCounterRunning) {
+      stopStepCounter('العداد متوقف. اضغط «ابدأ عد الخطوات» للمتابعة.');
+      return;
+    }
+    ensureStepDay();
+    if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+      stepStatusMessage = 'يتطلب العداد اتصالًا آمنًا عبر HTTPS.';
+      updateStepCounterUI();
+      return;
+    }
+    if (!window.DeviceMotionEvent) {
+      stepStatusMessage = 'هذا المتصفح لا يدعم حساس حركة الجهاز.';
+      updateStepCounterUI();
+      return;
+    }
+    try {
+      if (typeof window.DeviceMotionEvent.requestPermission === 'function') {
+        const permission = await window.DeviceMotionEvent.requestPermission();
+        if (permission !== 'granted') {
+          stepStatusMessage = 'لم يُسمح بالوصول إلى حساس الحركة. يمكنك تفعيل الإذن من إعدادات المتصفح.';
+          updateStepCounterUI();
+          return;
+        }
+      }
+      previousMotionMagnitude = 0;
+      lastAcceptedStepAt = 0;
+      motionEventSeen = false;
+      stepCounterRunning = true;
+      stepStatusMessage = 'العداد يعمل. ضع الهاتف في جيبك وامشِ بشكل طبيعي.';
+      const weight = Number($('#calcWeight').value);
+      if (!Number.isFinite(weight) || weight < 30 || weight > 300) stepStatusMessage += ' أدخل وزنك في الحاسبة لتقدير السعرات.';
+      window.addEventListener('devicemotion', handleDeviceMotion, false);
+      updateStepCounterUI();
+      motionTimeout = setTimeout(() => {
+        if (stepCounterRunning && !motionEventSeen) {
+          stopStepCounter('لم تصل بيانات من حساس الحركة. تأكد من استخدام هاتف يدعم الحساس وافتح التطبيق في المتصفح.');
+        }
+      }, 3500);
+    } catch (_) {
+      stepStatusMessage = 'لم يُسمح بالوصول إلى حساس الحركة. يمكنك تفعيل الإذن من إعدادات المتصفح.';
+      updateStepCounterUI();
+    }
+  }
+  function resetStepCounter() {
+    stepState = { date:localDateKey(new Date()), steps:0 };
+    stepStatusMessage = 'تم تصفير عداد الخطوات لهذا اليوم.';
+    saveStepState();
+    updateStepCounterUI();
+  }
   $('#startDate').value = todayISO;
   $('#startDate').max = '2100-12-31';
   $('#todayLabel').innerHTML = '<b>' + new Intl.DateTimeFormat(currentLanguage === 'ar' ? 'ar-IQ' : 'en-US', { weekday:'long', day:'numeric', month:'long', year:'numeric' }).format(now) + '</b>';
@@ -252,6 +395,7 @@
     authMessage.classList.toggle('auth-error', Boolean(isError));
   };
   function showAuth(message) {
+    stopStepCounter();
     currentUser = null;
     currentRole = null;
     isOwner = false;
@@ -325,6 +469,7 @@
     currentUser = user;
     currentRole = role;
     hasMembership = role === 'admin' || Boolean(result.data && result.data.length);
+    loadStepState();
     isOwner = false;
     if (role === 'admin') {
       try {
@@ -626,6 +771,7 @@
     currentLanguage = event.currentTarget.value === 'en' ? 'en' : 'ar';
     try { localStorage.setItem('ultimate-gym-language-v1', currentLanguage); } catch (_) {}
     applyLanguage();
+    updateStepCounterUI();
     if (currentUser) {
       render();
       if (activePlanId && $('#planModal').classList.contains('show')) openPlan(activePlanId);
@@ -731,6 +877,16 @@
   $('#nutritionForm').addEventListener('reset', () => setTimeout(() => {
     $('#nutritionOutput').innerHTML = '<div class="empty"><div class="empty-icon">⌁</div>أدخل البيانات لعرض السعرات والمغذيات المطلوبة.</div>';
   }, 0));
+  $('#nutritionForm').addEventListener('reset', () => setTimeout(updateStepCounterUI, 0));
+  $('#calcWeight').addEventListener('input', updateStepCounterUI);
+  $('#toggleStepCounter').addEventListener('click', toggleStepCounter);
+  $('#resetSteps').addEventListener('click', resetStepCounter);
+  document.addEventListener('visibilitychange', () => {
+    ensureStepDay();
+    if (document.hidden && stepCounterRunning) stopStepCounter('العداد متوقف. اضغط «ابدأ عد الخطوات» للمتابعة.');
+  });
+  window.addEventListener('focus', ensureStepDay);
+  setInterval(ensureStepDay, 30000);
   $('#planDayCount').addEventListener('change', buildDayInputs);
   buildDayInputs();
 
